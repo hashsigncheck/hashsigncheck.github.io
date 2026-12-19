@@ -15,10 +15,10 @@
     :root {
       --bg: #070b14;
       --bg-elev: #0e1525;
-      --card: rgba(16, 24, 42, 0.78);
+      --card: rgba(16, 24, 42, 0.8);
       --card-solid: #11192d;
       --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(56, 189, 248, 0.42);
+      --border-strong: rgba(56, 189, 248, 0.45);
       --text: #e6edf7;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -35,7 +35,7 @@
     [data-theme="light"] {
       --bg: #f4f7fb;
       --bg-elev: #ffffff;
-      --card: rgba(255, 255, 255, 0.88);
+      --card: rgba(255, 255, 255, 0.9);
       --card-solid: #ffffff;
       --border: rgba(15, 23, 42, 0.12);
       --border-strong: rgba(2, 132, 199, 0.45);
@@ -69,7 +69,6 @@
 
     .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
 
-    /* Top bar */
     header {
       position: sticky;
       top: 0;
@@ -116,7 +115,6 @@
     .nav-links a { color: var(--muted); font-weight: 500; }
     .nav-links a:hover { color: var(--text); text-decoration: none; }
 
-    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -142,12 +140,11 @@
       font-weight: 700;
     }
     .btn-primary:hover { filter: brightness(1.06); border-color: transparent; }
-    .btn-soft { background: rgba(56, 189, 248, 0.11); border-color: rgba(56, 189, 248, 0.35); }
-    .btn-warn { background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
+    .btn-soft { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.36); }
+    .btn-warn { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.55); color: #fde68a; }
     [data-theme="light"] .btn-warn { color: #92400e; }
     .btn-sm { padding: 7px 11px; font-size: 0.83rem; border-radius: 9px; }
 
-    /* Hero */
     .hero { padding: 56px 0 34px; }
     .hero-grid {
       display: grid;
@@ -207,11 +204,10 @@
       font-weight: 700;
     }
     .pill-ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
-    .pill-warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .pill-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
     [data-theme="light"] .pill-ok { color: #15803d; }
     [data-theme="light"] .pill-warn { color: #b45309; }
 
-    /* Sections */
     section { padding: 34px 0; }
     .section-head {
       display: flex;
@@ -230,17 +226,16 @@
 
     .callout {
       border-left: 4px solid var(--warn);
-      background: rgba(245, 158, 11, 0.08);
+      background: rgba(245, 158, 11, 0.09);
       border-radius: 12px;
       padding: 16px 18px;
       margin-bottom: 16px;
     }
     .callout-info {
       border-left-color: var(--accent);
-      background: rgba(56, 189, 248, 0.08);
+      background: rgba(56, 189, 248, 0.09);
     }
 
-    /* Hash box */
     .hash-box {
       display: flex;
       align-items: center;
@@ -254,7 +249,6 @@
     }
     .hash-val { font-size: 0.85rem; word-break: break-all; color: var(--text); }
 
-    /* Tabs */
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .tab-btn {
       padding: 8px 14px;
@@ -287,12 +281,10 @@
     .code-wrap { position: relative; }
     .code-copy { position: absolute; top: 10px; right: 10px; }
 
-    /* Table */
     table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
     th, td { text-align: left; padding: 12px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
     th { color: var(--muted); font-weight: 600; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.04em; }
 
-    /* Details / FAQ */
     details {
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -303,7 +295,6 @@
     summary { cursor: pointer; font-weight: 600; }
     details p { margin: 10px 0 0; color: var(--muted); }
 
-    /* Footer */
     footer {
       margin-top: 40px;
       padding: 28px 0 44px;
@@ -313,7 +304,6 @@
     }
     .footer-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; }
 
-    /* Toast */
     .toast {
       position: fixed;
       right: 20px;
@@ -333,7 +323,6 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    /* Modal */
     dialog {
       max-width: 680px;
       width: calc(100% - 28px);
@@ -371,7 +360,6 @@
   </header>
 
   <main id="top">
-    <!-- HERO -->
     <section class="hero">
       <div class="container hero-grid">
         <div>
@@ -384,13 +372,13 @@
           </p>
 
           <div class="cta-row">
-            <a class="btn btn-primary" href="https://github.com/hashsigncheck/HashSignCheck/releases/latest" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-primary" href="https://github.com/sleep-zzz0/HashSignCheck/releases/latest" target="_blank" rel="noopener noreferrer">
               Download Latest Release
             </a>
-            <a class="btn btn-soft" href="https://github.com/hashsigncheck/HashSignCheck/releases" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-soft" href="https://github.com/sleep-zzz0/HashSignCheck/releases/" target="_blank" rel="noopener noreferrer">
               All Releases
             </a>
-            <a class="btn" href="https://github.com/hashsigncheck/HashSignCheck" target="_blank" rel="noopener noreferrer">
+            <a class="btn" href="https://github.com/sleep-zzz0/HashSignCheck" target="_blank" rel="noopener noreferrer">
               Source Code
             </a>
             <button class="btn" type="button" id="openSourceModal">Run from Source</button>
@@ -400,13 +388,13 @@
             <a class="btn btn-sm" href="https://www.virustotal.com/gui/file/DAE305236825E578F15F0A50925C7C90D144F1E99A4399AF1B7155613126A090/detection" target="_blank" rel="noopener noreferrer">
               VirusTotal Detection
             </a>
-            <button class="btn btn-sm" type="button" data-copy="DAE305236825E578F15F0A50925C7C90D144F1E99A4399AF1B7155613126A090" data-label="Current reference SHA-256">
+            <button class="btn btn-sm" type="button" data-copy="DAE305236825E578F15F0A50925C7C90D144F1E99A4399AF1B7155613126A090" data-label="Reference SHA-256">
               Copy Reference SHA-256
             </button>
-            <button class="btn btn-sm" type="button" data-copy="https://github.com/hashsigncheck/HashSignCheck/releases/latest" data-label="Latest release URL">
-              Copy Release Link
+            <button class="btn btn-sm" type="button" data-copy="https://github.com/sleep-zzz0/HashSignCheck/releases/" data-label="Releases URL">
+              Copy Releases Link
             </button>
-            <a class="btn btn-sm" href="https://github.com/hashsigncheck/HashSignCheck/issues" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/issues" target="_blank" rel="noopener noreferrer">
               Report Issue
             </a>
           </div>
@@ -430,7 +418,6 @@
       </div>
     </section>
 
-    <!-- DOWNLOADS -->
     <section id="downloads">
       <div class="container">
         <div class="section-head">
@@ -439,8 +426,8 @@
             <p>Channel URLs stay stable across updates so bookmarks and scripts do not break.</p>
           </div>
           <div class="mini-actions">
-            <a class="btn btn-sm btn-primary" href="https://github.com/hashsigncheck/HashSignCheck/releases/latest" target="_blank" rel="noopener noreferrer">Direct Latest</a>
-            <a class="btn btn-sm" href="https://github.com/hashsigncheck/HashSignCheck/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">ZIP Source</a>
+            <a class="btn btn-sm btn-primary" href="https://github.com/sleep-zzz0/HashSignCheck/releases/latest" target="_blank" rel="noopener noreferrer">Direct Latest</a>
+            <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">ZIP Source</a>
           </div>
         </div>
 
@@ -449,8 +436,8 @@
             <h3>Latest Binary Release</h3>
             <p class="label">Prebuilt standalone Windows executable published under the latest GitHub Release tag.</p>
             <div class="mini-actions">
-              <a class="btn btn-sm btn-primary" href="https://github.com/hashsigncheck/HashSignCheck/releases/latest" target="_blank" rel="noopener noreferrer">Open Latest Release</a>
-              <button class="btn btn-sm" type="button" data-copy="https://github.com/hashsigncheck/HashSignCheck/releases/latest" data-label="Latest release link">Copy URL</button>
+              <a class="btn btn-sm btn-primary" href="https://github.com/sleep-zzz0/HashSignCheck/releases/" target="_blank" rel="noopener noreferrer">Open Releases</a>
+              <button class="btn btn-sm" type="button" data-copy="https://github.com/sleep-zzz0/HashSignCheck/releases/" data-label="Releases link">Copy URL</button>
             </div>
           </div>
 
@@ -458,8 +445,8 @@
             <h3>Source Archive (Recommended)</h3>
             <p class="label">Audit and execute <code>app.py</code> directly without trusting a third-party packed binary.</p>
             <div class="mini-actions">
-              <a class="btn btn-sm btn-soft" href="https://github.com/hashsigncheck/HashSignCheck/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">Download ZIP</a>
-              <a class="btn btn-sm" href="https://github.com/hashsigncheck/HashSignCheck/blob/main/app.py" target="_blank" rel="noopener noreferrer">View app.py</a>
+              <a class="btn btn-sm btn-soft" href="https://github.com/sleep-zzz0/HashSignCheck/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">Download ZIP</a>
+              <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/blob/main/app.py" target="_blank" rel="noopener noreferrer">View app.py</a>
             </div>
           </div>
 
@@ -467,15 +454,14 @@
             <h3>Release History & Assets</h3>
             <p class="label">Browse changelogs, check asset checksums, and compare previous builds.</p>
             <div class="mini-actions">
-              <a class="btn btn-sm" href="https://github.com/hashsigncheck/HashSignCheck/releases" target="_blank" rel="noopener noreferrer">Browse Releases</a>
-              <a class="btn btn-sm" href="https://github.com/hashsigncheck/HashSignCheck/commits/main" target="_blank" rel="noopener noreferrer">Commit Log</a>
+              <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/releases/" target="_blank" rel="noopener noreferrer">Browse Releases</a>
+              <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/commits/main" target="_blank" rel="noopener noreferrer">Commit Log</a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- FEATURES -->
     <section id="features">
       <div class="container">
         <div class="section-head">
@@ -505,7 +491,6 @@
       </div>
     </section>
 
-    <!-- VERIFICATION -->
     <section id="verification">
       <div class="container">
         <div class="section-head">
@@ -514,7 +499,7 @@
             <p>Always confirm the digest printed on the active GitHub Release asset list before running any executable.</p>
           </div>
           <div class="mini-actions">
-            <a class="btn btn-sm btn-soft" href="https://github.com/hashsigncheck/HashSignCheck/releases/latest" target="_blank" rel="noopener noreferrer">Check Active Assets</a>
+            <a class="btn btn-sm btn-soft" href="https://github.com/sleep-zzz0/HashSignCheck/releases/" target="_blank" rel="noopener noreferrer">Check Active Assets</a>
           </div>
         </div>
 
@@ -576,7 +561,6 @@ shasum -a 256 HashSignCheck.exe</pre>
       </div>
     </section>
 
-    <!-- SECURITY & AV -->
     <section id="security">
       <div class="container">
         <div class="section-head">
@@ -611,13 +595,13 @@ shasum -a 256 HashSignCheck.exe</pre>
                 <td><strong>Running from Source (<code>app.py</code>)</strong></td>
                 <td><span class="pill pill-ok">Lowest</span></td>
                 <td>Inspect the script directly and run inside a clean Python environment.</td>
-                <td><a href="https://github.com/hashsigncheck/HashSignCheck/blob/main/app.py" target="_blank" rel="noopener noreferrer">app.py</a></td>
+                <td><a href="https://github.com/sleep-zzz0/HashSignCheck/blob/main/app.py" target="_blank" rel="noopener noreferrer">app.py</a></td>
               </tr>
               <tr>
                 <td><strong>Signed / Reputable Release</strong></td>
                 <td><span class="pill pill-ok">Low</span></td>
                 <td>Match SHA-256 against the active GitHub Release notes before execution.</td>
-                <td><a href="https://github.com/hashsigncheck/HashSignCheck/releases/latest" target="_blank" rel="noopener noreferrer">Latest</a></td>
+                <td><a href="https://github.com/sleep-zzz0/HashSignCheck/releases/" target="_blank" rel="noopener noreferrer">Releases</a></td>
               </tr>
               <tr>
                 <td><strong>Unsigned Packed EXE</strong></td>
@@ -631,13 +615,12 @@ shasum -a 256 HashSignCheck.exe</pre>
       </div>
     </section>
 
-    <!-- QUICK START -->
     <section id="quickstart">
       <div class="container">
         <div class="section-head">
           <div>
             <h2>Quick Start</h2>
-            <p>Clone, inspect, and run from source or deploy via GitHub Actions.</p>
+            <p>Clone, inspect, and run from source or maintain the GitHub Pages portal.</p>
           </div>
         </div>
 
@@ -646,7 +629,7 @@ shasum -a 256 HashSignCheck.exe</pre>
             <h3>Run from Python Source</h3>
             <div class="code-wrap">
               <button class="btn btn-sm code-copy" type="button" data-copy-target="code-src">Copy</button>
-              <pre id="code-src">git clone https://github.com/hashsigncheck/HashSignCheck.git
+              <pre id="code-src">git clone https://github.com/sleep-zzz0/HashSignCheck.git
 cd HashSignCheck
 python -m venv .venv
 .venv\Scripts\activate
@@ -668,7 +651,6 @@ cd hashsigncheck.github.io
       </div>
     </section>
 
-    <!-- FAQ -->
     <section id="faq">
       <div class="container">
         <div class="section-head">
@@ -680,7 +662,7 @@ cd hashsigncheck.github.io
 
         <details>
           <summary>Why does this page avoid pinning a specific version number?</summary>
-          <p>Pointing buttons to <code>/releases/latest</code> and describing the rolling channel prevents stale landing pages and avoids editing HTML on every minor or patch release.</p>
+          <p>Pointing buttons to <code>/releases/</code> and <code>/releases/latest</code> keeps bookmarks working across updates without editing HTML on every release.</p>
         </details>
         <details>
           <summary>Does HashSignCheck upload my files to VirusTotal?</summary>
@@ -688,7 +670,7 @@ cd hashsigncheck.github.io
         </details>
         <details>
           <summary>How can I contribute or report a false positive?</summary>
-          <p>Open an issue or pull request in <a href="https://github.com/hashsigncheck/HashSignCheck/issues" target="_blank" rel="noopener noreferrer">HashSignCheck Issues</a> with the exact release tag, SHA-256 checksum, and scanner output.</p>
+          <p>Open an issue or pull request in <a href="https://github.com/sleep-zzz0/HashSignCheck/issues" target="_blank" rel="noopener noreferrer">HashSignCheck Issues</a> with the exact release tag, SHA-256 checksum, and scanner output.</p>
         </details>
       </div>
     </section>
@@ -701,8 +683,8 @@ cd hashsigncheck.github.io
       </div>
       <div class="mini-actions">
         <a class="btn btn-sm" href="https://github.com/hashsigncheck" target="_blank" rel="noopener noreferrer">Organization</a>
-        <a class="btn btn-sm" href="https://github.com/hashsigncheck/HashSignCheck" target="_blank" rel="noopener noreferrer">Repository</a>
-        <a class="btn btn-sm" href="https://github.com/hashsigncheck/HashSignCheck/releases/latest" target="_blank" rel="noopener noreferrer">Latest Release</a>
+        <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/releases/" target="_blank" rel="noopener noreferrer">Releases</a>
         <button class="btn btn-sm" type="button" id="topBtn">Back to Top</button>
       </div>
     </div>
@@ -716,13 +698,13 @@ cd hashsigncheck.github.io
     <p class="label">Running <code>app.py</code> directly lets you audit the code first and avoids unsigned-packer heuristics.</p>
     <div class="code-wrap" style="margin-bottom:14px;">
       <button class="btn btn-sm code-copy" type="button" data-copy-target="modal-code">Copy</button>
-      <pre id="modal-code">git clone https://github.com/hashsigncheck/HashSignCheck.git
+      <pre id="modal-code">git clone https://github.com/sleep-zzz0/HashSignCheck.git
 cd HashSignCheck
 python app.py</pre>
     </div>
     <div class="mini-actions">
-      <a class="btn btn-sm btn-primary" href="https://github.com/hashsigncheck/HashSignCheck" target="_blank" rel="noopener noreferrer">Open Repo</a>
-      <a class="btn btn-sm" href="https://github.com/hashsigncheck/HashSignCheck/releases/latest" target="_blank" rel="noopener noreferrer">Latest Binary</a>
+      <a class="btn btn-sm btn-primary" href="https://github.com/sleep-zzz0/HashSignCheck" target="_blank" rel="noopener noreferrer">Open Repo</a>
+      <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/releases/" target="_blank" rel="noopener noreferrer">Releases</a>
     </div>
   </dialog>
 
@@ -759,7 +741,6 @@ python app.py</pre>
         }
       }
 
-      // Theme toggle
       const savedTheme = localStorage.getItem("hsc_theme");
       if (savedTheme === "light" || savedTheme === "dark") {
         root.setAttribute("data-theme", savedTheme);
@@ -771,7 +752,6 @@ python app.py</pre>
         showToast("Theme: " + next);
       });
 
-      // Copy buttons
       document.querySelectorAll("[data-copy]").forEach((btn) => {
         btn.addEventListener("click", () => copyText(btn.getAttribute("data-copy"), btn.getAttribute("data-label")));
       });
@@ -782,7 +762,6 @@ python app.py</pre>
         });
       });
 
-      // Tabs
       const tabBtns = document.querySelectorAll(".tab-btn");
       const tabPanels = document.querySelectorAll(".tab-panel");
       tabBtns.forEach((btn) => {
@@ -793,7 +772,6 @@ python app.py</pre>
         });
       });
 
-      // Modal
       const modal = document.getElementById("sourceModal");
       document.getElementById("openSourceModal").addEventListener("click", () => modal.showModal());
       document.getElementById("closeSourceModal").addEventListener("click", () => modal.close());
@@ -801,7 +779,6 @@ python app.py</pre>
         if (e.target === modal) modal.close();
       });
 
-      // Back to top
       document.getElementById("topBtn").addEventListener("click", () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
