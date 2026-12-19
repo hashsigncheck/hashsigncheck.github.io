@@ -1,0 +1,12 @@
+# HashSignCheck
+
+> Portable Windows utility for local SHA-256 hash verification, Authenticode signature inspection, HKCU context menu integration, and zero-upload VirusTotal hash lookups.
+
+- Portal: https://hashsigncheck.github.io/
+- Source Repository: https://github.com/sleep-zzz0/HashSignCheck
+- Releases: https://github.com/sleep-zzz0/HashSignCheck/releases/
+- Latest Release: https://github.com/sleep-zzz0/HashSignCheck/releases/latest
+- Main Script: https://github.com/sleep-zzz0/HashSignCheck/blob/main/app.py
+- Issues: https://github.com/sleep-zzz0/HashSignCheck/issues
+- Reference SHA-256 Snapshot: DAE305236825E578F15F0A50925C7C90D144F1E99A4399AF1B7155613126A090
+- VirusTotal Detection: https://www.virustotal.com/gui/file/DAE305236825E578F15F0A50925C7C90D144F1E99A4399AF1B7155613126A090/detection
