@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="HashSignCheck official portal — portable SHA-256 verification, Authenticode signature inspection, HKCU context menu integration, and zero-upload VirusTotal lookup." />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:title" content="HashSignCheck — Portable Hash & Signature Checker" />
+  <meta property="og:description" content="Verify SHA-256 hashes, inspect Authenticode signatures, manage Windows context menus, and check VirusTotal reports without uploading files." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://hashsigncheck.github.io/" />
+  <title>HashSignCheck — Official Download & Verification Portal</title>
+
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elev: #0e1525;
+      --card: rgba(16, 24, 42, 0.78);
+      --card-solid: #11192d;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.42);
+      --text: #e6edf7;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22d3ee;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      --radius: 16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-elev: #ffffff;
+      --card: rgba(255, 255, 255, 0.88);
+      --card-solid: #ffffff;
+      --border: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(2, 132, 199, 0.45);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #0ea5e9;
+      --ok: #15803d;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(56, 189, 248, 0.18), transparent 60%),
+        radial-gradient(750px 450px at 90% 5%, rgba(34, 211, 238, 0.12), transparent 60%),
+        var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: var(--mono); }
+
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+
+    /* Top bar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 66px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04101f;
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+    }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card-solid);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+      text-decoration: none !important;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04101f;
+      border-color: transparent;
+      font-weight: 700;
+    }
+    .btn-primary:hover { filter: brightness(1.06); border-color: transparent; }
+    .btn-soft { background: rgba(56, 189, 248, 0.11); border-color: rgba(56, 189, 248, 0.35); }
+    .btn-warn { background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
+    [data-theme="light"] .btn-warn { color: #92400e; }
+    .btn-sm { padding: 7px 11px; font-size: 0.83rem; border-radius: 9px; }
+
+    /* Hero */
+    .hero { padding: 56px 0 34px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 920px) { .hero-grid { grid-template-columns: 1fr; } }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2.1rem, 4.4vw, 3.25rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+    .lead { color: var(--muted); font-size: 1.06rem; margin: 0 0 22px; max-width: 64ch; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .mini-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .card h2, .card h3 { margin-top: 0; letter-spacing: -0.02em; }
+
+    .status-list { list-style: none; padding: 0; margin: 12px 0 16px; display: grid; gap: 10px; }
+    .status-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.92rem;
+    }
+    .status-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .label { color: var(--muted); }
+    .pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .pill-ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .pill-warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    [data-theme="light"] .pill-ok { color: #15803d; }
+    [data-theme="light"] .pill-warn { color: #b45309; }
+
+    /* Sections */
+    section { padding: 34px 0; }
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 { margin: 0; font-size: 1.55rem; letter-spacing: -0.02em; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    @media (max-width: 860px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+    .callout {
+      border-left: 4px solid var(--warn);
+      background: rgba(245, 158, 11, 0.08);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .callout-info {
+      border-left-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    /* Hash box */
+    .hash-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .hash-val { font-size: 0.85rem; word-break: break-all; color: var(--text); }
+
+    /* Tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: #04101f;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    pre {
+      margin: 0;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+    .code-wrap { position: relative; }
+    .code-copy { position: absolute; top: 10px; right: 10px; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 12px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* Details / FAQ */
+    details {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    summary { cursor: pointer; font-weight: 600; }
+    details p { margin: 10px 0 0; color: var(--muted); }
+
+    /* Footer */
+    footer {
+      margin-top: 40px;
+      padding: 28px 0 44px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .footer-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 100;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: var(--card-solid);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow);
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Modal */
+    dialog {
+      max-width: 680px;
+      width: calc(100% - 28px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card-solid);
+      color: var(--text);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top">
+        <span class="brand-mark">HS</span>
+        <span>HashSignCheck</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#downloads">Downloads</a>
+        <a href="#features">Features</a>
+        <a href="#verification">Verification</a>
+        <a href="#security">Security & AV</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="mini-actions">
+        <button class="btn btn-sm" id="themeToggle" type="button" aria-label="Toggle color theme">Theme</button>
+        <a class="btn btn-sm btn-primary" href="https://github.com/hashsigncheck" target="_blank" rel="noopener noreferrer">Org</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">Portable Windows Utility · Rolling Release Channel</div>
+          <h1>Verify hashes, signatures & reputations cleanly.</h1>
+          <p class="lead">
+            <strong>HashSignCheck</strong> is a lightweight Windows verification utility for inspecting file hashes
+            (including SHA-256), checking Authenticode digital signatures, integrating into the user-level context
+            menu, and running zero-upload VirusTotal hash lookups.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/hashsigncheck/HashSignCheck/releases/latest" target="_blank" rel="noopener noreferrer">
+              Download Latest Release
+            </a>
+            <a class="btn btn-soft" href="https://github.com/hashsigncheck/HashSignCheck/releases" target="_blank" rel="noopener noreferrer">
+              All Releases
+            </a>
+            <a class="btn" href="https://github.com/hashsigncheck/HashSignCheck" target="_blank" rel="noopener noreferrer">
+              Source Code
+            </a>
+            <button class="btn" type="button" id="openSourceModal">Run from Source</button>
+          </div>
+
+          <div class="mini-actions">
+            <a class="btn btn-sm" href="https://www.virustotal.com/gui/file/DAE305236825E578F15F0A50925C7C90D144F1E99A4399AF1B7155613126A090/detection" target="_blank" rel="noopener noreferrer">
+              VirusTotal Detection
+            </a>
+            <button class="btn btn-sm" type="button" data-copy="DAE305236825E578F15F0A50925C7C90D144F1E99A4399AF1B7155613126A090" data-label="Current reference SHA-256">
+              Copy Reference SHA-256
+            </button>
+            <button class="btn btn-sm" type="button" data-copy="https://github.com/hashsigncheck/HashSignCheck/releases/latest" data-label="Latest release URL">
+              Copy Release Link
+            </button>
+            <a class="btn btn-sm" href="https://github.com/hashsigncheck/HashSignCheck/issues" target="_blank" rel="noopener noreferrer">
+              Report Issue
+            </a>
+          </div>
+        </div>
+
+        <aside class="card" aria-label="Release status summary">
+          <h3>Channel Status</h3>
+          <ul class="status-list">
+            <li><span class="label">Release Channel</span><span class="pill pill-ok">Rolling / Latest</span></li>
+            <li><span class="label">Platform</span><strong>Windows (x64)</strong></li>
+            <li><span class="label">Binary Signing</span><span class="pill pill-warn">Unsigned Build</span></li>
+            <li><span class="label">Upload Policy</span><strong>Hash-only Lookup</strong></li>
+            <li><span class="label">Safer Option</span><strong>Python Source (<code>app.py</code>)</strong></li>
+          </ul>
+          <div class="mini-actions">
+            <a class="btn btn-sm btn-soft" href="#verification">Verify Guide</a>
+            <a class="btn btn-sm btn-warn" href="#security">False Positive Note</a>
+            <a class="btn btn-sm" href="https://github.com/hashsigncheck/hashsigncheck.github.io" target="_blank" rel="noopener noreferrer">Site Repo</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- DOWNLOADS -->
+    <section id="downloads">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Downloads & Distribution Channels</h2>
+            <p>Channel URLs stay stable across updates so bookmarks and scripts do not break.</p>
+          </div>
+          <div class="mini-actions">
+            <a class="btn btn-sm btn-primary" href="https://github.com/hashsigncheck/HashSignCheck/releases/latest" target="_blank" rel="noopener noreferrer">Direct Latest</a>
+            <a class="btn btn-sm" href="https://github.com/hashsigncheck/HashSignCheck/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">ZIP Source</a>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3>Latest Binary Release</h3>
+            <p class="label">Prebuilt standalone Windows executable published under the latest GitHub Release tag.</p>
+            <div class="mini-actions">
+              <a class="btn btn-sm btn-primary" href="https://github.com/hashsigncheck/HashSignCheck/releases/latest" target="_blank" rel="noopener noreferrer">Open Latest Release</a>
+              <button class="btn btn-sm" type="button" data-copy="https://github.com/hashsigncheck/HashSignCheck/releases/latest" data-label="Latest release link">Copy URL</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Source Archive (Recommended)</h3>
+            <p class="label">Audit and execute <code>app.py</code> directly without trusting a third-party packed binary.</p>
+            <div class="mini-actions">
+              <a class="btn btn-sm btn-soft" href="https://github.com/hashsigncheck/HashSignCheck/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">Download ZIP</a>
+              <a class="btn btn-sm" href="https://github.com/hashsigncheck/HashSignCheck/blob/main/app.py" target="_blank" rel="noopener noreferrer">View app.py</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Release History & Assets</h3>
+            <p class="label">Browse changelogs, check asset checksums, and compare previous builds.</p>
+            <div class="mini-actions">
+              <a class="btn btn-sm" href="https://github.com/hashsigncheck/HashSignCheck/releases" target="_blank" rel="noopener noreferrer">Browse Releases</a>
+              <a class="btn btn-sm" href="https://github.com/hashsigncheck/HashSignCheck/commits/main" target="_blank" rel="noopener noreferrer">Commit Log</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Core Capabilities</h2>
+            <p>Built for fast local triage without sending private binaries to external servers.</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3>Cryptographic Hashing</h3>
+            <p class="label">Compute file digests locally for integrity checks and release verification workflows.</p>
+            <button class="btn btn-sm" type="button" data-copy="Get-FileHash .\HashSignCheck.exe -Algorithm SHA256" data-label="SHA-256 command">Copy PowerShell Cmd</button>
+          </div>
+          <div class="card">
+            <h3>Authenticode Inspection</h3>
+            <p class="label">Check certificate chains, signer status, and timestamp validity on Windows executables.</p>
+            <button class="btn btn-sm" type="button" data-copy="Get-AuthenticodeSignature .\HashSignCheck.exe | Format-List *" data-label="Signature command">Copy Signature Cmd</button>
+          </div>
+          <div class="card">
+            <h3>Context Menu & Lookup</h3>
+            <p class="label">Register user-scoped (<code>HKCU</code>) explorer actions and open VirusTotal hash lookups on demand.</p>
+            <a class="btn btn-sm" href="https://www.virustotal.com/" target="_blank" rel="noopener noreferrer">VirusTotal Home</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VERIFICATION -->
+    <section id="verification">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Checksum & Signature Verification</h2>
+            <p>Always confirm the digest printed on the active GitHub Release asset list before running any executable.</p>
+          </div>
+          <div class="mini-actions">
+            <a class="btn btn-sm btn-soft" href="https://github.com/hashsigncheck/HashSignCheck/releases/latest" target="_blank" rel="noopener noreferrer">Check Active Assets</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="callout callout-info">
+            <strong>Rolling Release Note:</strong> Because release tags advance over time, treat the SHA-256 below as a
+            <strong>recorded reference snapshot</strong> and cross-check it against the exact asset attached to the
+            current GitHub Release before copying or deploying.
+          </div>
+
+          <div class="hash-box" style="margin-bottom: 14px;">
+            <div>
+              <div class="label" style="font-size: 0.8rem;">Reference SHA-256 Snapshot</div>
+              <code class="hash-val" id="refHash">DAE305236825E578F15F0A50925C7C90D144F1E99A4399AF1B7155613126A090</code>
+            </div>
+            <div class="mini-actions">
+              <button class="btn btn-sm btn-primary" type="button" data-copy="DAE305236825E578F15F0A50925C7C90D144F1E99A4399AF1B7155613126A090" data-label="Reference SHA-256">Copy Hash</button>
+              <a class="btn btn-sm" href="https://www.virustotal.com/gui/file/DAE305236825E578F15F0A50925C7C90D144F1E99A4399AF1B7155613126A090/detection" target="_blank" rel="noopener noreferrer">VT Report</a>
+            </div>
+          </div>
+
+          <div class="tabs" role="tablist">
+            <button class="tab-btn active" type="button" data-tab="ps">PowerShell</button>
+            <button class="tab-btn" type="button" data-tab="cmd">CMD</button>
+            <button class="tab-btn" type="button" data-tab="linux">Linux / macOS</button>
+          </div>
+
+          <div class="tab-panel active" id="tab-ps">
+            <div class="code-wrap">
+              <button class="btn btn-sm code-copy" type="button" data-copy-target="code-ps">Copy</button>
+              <pre id="code-ps">$file = ".\HashSignCheck.exe"
+$actual = (Get-FileHash -Path $file -Algorithm SHA256).Hash
+$sig = Get-AuthenticodeSignature -FilePath $file
+[PSCustomObject]@{
+  Path          = (Resolve-Path $file).Path
+  SHA256        = $actual
+  SignerStatus  = $sig.Status
+  SignerSubject = $sig.SignerCertificate.Subject
+}</pre>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-cmd">
+            <div class="code-wrap">
+              <button class="btn btn-sm code-copy" type="button" data-copy-target="code-cmd">Copy</button>
+              <pre id="code-cmd">certutil -hashfile HashSignCheck.exe SHA256</pre>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-linux">
+            <div class="code-wrap">
+              <button class="btn btn-sm code-copy" type="button" data-copy-target="code-linux">Copy</button>
+              <pre id="code-linux">sha256sum HashSignCheck.exe
+# or on macOS:
+shasum -a 256 HashSignCheck.exe</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECURITY & AV -->
+    <section id="security">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Security & Antivirus Transparency</h2>
+            <p>Why unsigned single-file Python binaries occasionally trigger heuristic alerts.</p>
+          </div>
+          <div class="mini-actions">
+            <a class="btn btn-sm btn-warn" href="https://www.virustotal.com/gui/file/DAE305236825E578F15F0A50925C7C90D144F1E99A4399AF1B7155613126A090/detection" target="_blank" rel="noopener noreferrer">Open VirusTotal</a>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>False Positive Disclosure:</strong> Single-file packers (such as PyInstaller <code>--onefile</code>)
+          extract runtime components into memory or temporary folders and interact with Windows APIs/registry keys.
+          Without a commercial EV/OV code-signing certificate and long-term reputation history, a small minority of
+          engines may flag a build heuristically.
+        </div>
+
+        <div class="card" style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>Risk Profile</th>
+                <th>Recommended Action</th>
+                <th>Quick Link</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Running from Source (<code>app.py</code>)</strong></td>
+                <td><span class="pill pill-ok">Lowest</span></td>
+                <td>Inspect the script directly and run inside a clean Python environment.</td>
+                <td><a href="https://github.com/hashsigncheck/HashSignCheck/blob/main/app.py" target="_blank" rel="noopener noreferrer">app.py</a></td>
+              </tr>
+              <tr>
+                <td><strong>Signed / Reputable Release</strong></td>
+                <td><span class="pill pill-ok">Low</span></td>
+                <td>Match SHA-256 against the active GitHub Release notes before execution.</td>
+                <td><a href="https://github.com/hashsigncheck/HashSignCheck/releases/latest" target="_blank" rel="noopener noreferrer">Latest</a></td>
+              </tr>
+              <tr>
+                <td><strong>Unsigned Packed EXE</strong></td>
+                <td><span class="pill pill-warn">Heuristic AV</span></td>
+                <td>Expect SmartScreen or vendor warnings; verify hash and review VT detections.</td>
+                <td><a href="https://www.virustotal.com/gui/file/DAE305236825E578F15F0A50925C7C90D144F1E99A4399AF1B7155613126A090/detection" target="_blank" rel="noopener noreferrer">VT Report</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICK START -->
+    <section id="quickstart">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Quick Start</h2>
+            <p>Clone, inspect, and run from source or deploy via GitHub Actions.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Run from Python Source</h3>
+            <div class="code-wrap">
+              <button class="btn btn-sm code-copy" type="button" data-copy-target="code-src">Copy</button>
+              <pre id="code-src">git clone https://github.com/hashsigncheck/HashSignCheck.git
+cd HashSignCheck
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python app.py</pre>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Clone Distribution Portal</h3>
+            <div class="code-wrap">
+              <button class="btn btn-sm code-copy" type="button" data-copy-target="code-pages">Copy</button>
+              <pre id="code-pages">git clone https://github.com/hashsigncheck/hashsigncheck.github.io.git
+cd hashsigncheck.github.io
+# Edit index.html and push to main for GitHub Pages</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Frequently Asked Questions</h2>
+            <p>Answers for maintainers, security reviewers, and end users.</p>
+          </div>
+        </div>
+
+        <details>
+          <summary>Why does this page avoid pinning a specific version number?</summary>
+          <p>Pointing buttons to <code>/releases/latest</code> and describing the rolling channel prevents stale landing pages and avoids editing HTML on every minor or patch release.</p>
+        </details>
+        <details>
+          <summary>Does HashSignCheck upload my files to VirusTotal?</summary>
+          <p>No. Lookups are designed around file hashes rather than uploading full binaries, keeping local files on your machine.</p>
+        </details>
+        <details>
+          <summary>How can I contribute or report a false positive?</summary>
+          <p>Open an issue or pull request in <a href="https://github.com/hashsigncheck/HashSignCheck/issues" target="_blank" rel="noopener noreferrer">HashSignCheck Issues</a> with the exact release tag, SHA-256 checksum, and scanner output.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-grid">
+      <div>
+        <strong>HashSignCheck</strong> · Static portal hosted on GitHub Pages
+      </div>
+      <div class="mini-actions">
+        <a class="btn btn-sm" href="https://github.com/hashsigncheck" target="_blank" rel="noopener noreferrer">Organization</a>
+        <a class="btn btn-sm" href="https://github.com/hashsigncheck/HashSignCheck" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a class="btn btn-sm" href="https://github.com/hashsigncheck/HashSignCheck/releases/latest" target="_blank" rel="noopener noreferrer">Latest Release</a>
+        <button class="btn btn-sm" type="button" id="topBtn">Back to Top</button>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="sourceModal" aria-labelledby="sourceModalTitle">
+    <div class="modal-head">
+      <h3 id="sourceModalTitle" style="margin:0;">Run from Source (Recommended)</h3>
+      <button class="btn btn-sm" type="button" id="closeSourceModal">Close</button>
+    </div>
+    <p class="label">Running <code>app.py</code> directly lets you audit the code first and avoids unsigned-packer heuristics.</p>
+    <div class="code-wrap" style="margin-bottom:14px;">
+      <button class="btn btn-sm code-copy" type="button" data-copy-target="modal-code">Copy</button>
+      <pre id="modal-code">git clone https://github.com/hashsigncheck/HashSignCheck.git
+cd HashSignCheck
+python app.py</pre>
+    </div>
+    <div class="mini-actions">
+      <a class="btn btn-sm btn-primary" href="https://github.com/hashsigncheck/HashSignCheck" target="_blank" rel="noopener noreferrer">Open Repo</a>
+      <a class="btn btn-sm" href="https://github.com/hashsigncheck/HashSignCheck/releases/latest" target="_blank" rel="noopener noreferrer">Latest Binary</a>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeBtn = document.getElementById("themeToggle");
+      const toast = document.getElementById("toast");
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+
+      async function copyText(text, label) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("Copied: " + (label || "value"));
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("Copied: " + (label || "value"));
+        }
+      }
+
+      // Theme toggle
+      const savedTheme = localStorage.getItem("hsc_theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        root.setAttribute("data-theme", savedTheme);
+      }
+      themeBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        localStorage.setItem("hsc_theme", next);
+        showToast("Theme: " + next);
+      });
+
+      // Copy buttons
+      document.querySelectorAll("[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", () => copyText(btn.getAttribute("data-copy"), btn.getAttribute("data-label")));
+      });
+      document.querySelectorAll("[data-copy-target]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const el = document.getElementById(btn.getAttribute("data-copy-target"));
+          if (el) copyText(el.textContent.trim(), "snippet");
+        });
+      });
+
+      // Tabs
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanels = document.querySelectorAll(".tab-panel");
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          tabPanels.forEach((p) => p.classList.toggle("active", p.id === "tab-" + target));
+        });
+      });
+
+      // Modal
+      const modal = document.getElementById("sourceModal");
+      document.getElementById("openSourceModal").addEventListener("click", () => modal.showModal());
+      document.getElementById("closeSourceModal").addEventListener("click", () => modal.close());
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.close();
+      });
+
+      // Back to top
+      document.getElementById("topBtn").addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    })();
+  </script>
+</body>
+</html>
