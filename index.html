@@ -3,22 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="HashSignCheck official portal — portable SHA-256 verification, Authenticode signature inspection, HKCU context menu integration, and zero-upload VirusTotal lookup." />
+  <meta name="description" content="HashSignCheck v2.0.2 official portal — portable SHA-256 verification, client-side WebCrypto file hashing, Authenticode signature inspection, HKCU context menu integration, and zero-upload VirusTotal lookup." />
   <meta name="robots" content="index,follow" />
   <meta property="og:title" content="HashSignCheck — Portable Hash & Signature Checker" />
-  <meta property="og:description" content="Verify SHA-256 hashes, inspect Authenticode signatures, manage Windows context menus, and check VirusTotal reports without uploading files." />
+  <meta property="og:description" content="Verify SHA-256 hashes right in your browser, inspect Authenticode signatures, manage Windows context menus, and check VirusTotal reports without uploading files." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://hashsigncheck.github.io/" />
+  <link rel="canonical" href="https://hashsigncheck.github.io/" />
   <title>HashSignCheck — Official Download & Verification Portal</title>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "HashSignCheck",
+    "softwareVersion": "2.0.2",
+    "operatingSystem": "Windows 10, Windows 11 (x64)",
+    "applicationCategory": "SecurityApplication",
+    "url": "https://hashsigncheck.github.io/",
+    "downloadUrl": "https://github.com/sleep-zzz0/HashSignCheck/releases/tag/v2.0.2",
+    "codeRepository": "https://github.com/sleep-zzz0/HashSignCheck",
+    "license": "https://github.com/sleep-zzz0/HashSignCheck/blob/main/LICENSE",
+    "author": {
+      "@type": "Person",
+      "name": "sleep-zzz0",
+      "url": "https://github.com/sleep-zzz0"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
 
   <style>
     :root {
       --bg: #070b14;
       --bg-elev: #0e1525;
-      --card: rgba(16, 24, 42, 0.8);
+      --card: rgba(16, 24, 42, 0.82);
       --card-solid: #11192d;
       --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(56, 189, 248, 0.45);
+      --border-strong: rgba(56, 189, 248, 0.48);
       --text: #e6edf7;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -35,7 +61,7 @@
     [data-theme="light"] {
       --bg: #f4f7fb;
       --bg-elev: #ffffff;
-      --card: rgba(255, 255, 255, 0.9);
+      --card: rgba(255, 255, 255, 0.92);
       --card-solid: #ffffff;
       --border: rgba(15, 23, 42, 0.12);
       --border-strong: rgba(2, 132, 199, 0.45);
@@ -74,7 +100,7 @@
       top: 0;
       z-index: 50;
       backdrop-filter: blur(14px);
-      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      background: color-mix(in srgb, var(--bg) 80%, transparent);
       border-bottom: 1px solid var(--border);
     }
     .nav {
@@ -108,7 +134,7 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       flex-wrap: wrap;
       font-size: 0.92rem;
     }
@@ -141,11 +167,13 @@
     }
     .btn-primary:hover { filter: brightness(1.06); border-color: transparent; }
     .btn-soft { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.36); }
+    .btn-ok { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.45); color: #4ade80; }
+    [data-theme="light"] .btn-ok { color: #15803d; }
     .btn-warn { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.55); color: #fde68a; }
     [data-theme="light"] .btn-warn { color: #92400e; }
     .btn-sm { padding: 7px 11px; font-size: 0.83rem; border-radius: 9px; }
 
-    .hero { padding: 56px 0 34px; }
+    .hero { padding: 52px 0 30px; }
     .hero-grid {
       display: grid;
       grid-template-columns: 1.35fr 0.9fr;
@@ -169,13 +197,13 @@
     }
     h1 {
       margin: 0 0 14px;
-      font-size: clamp(2.1rem, 4.4vw, 3.25rem);
+      font-size: clamp(2.1rem, 4.4vw, 3.2rem);
       line-height: 1.1;
       letter-spacing: -0.03em;
     }
-    .lead { color: var(--muted); font-size: 1.06rem; margin: 0 0 22px; max-width: 64ch; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-    .mini-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lead { color: var(--muted); font-size: 1.05rem; margin: 0 0 22px; max-width: 64ch; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .mini-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .card {
       background: var(--card);
@@ -202,13 +230,16 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
+      white-space: nowrap;
     }
     .pill-ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
     .pill-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .pill-danger { background: rgba(239, 68, 68, 0.18); color: #f87171; }
     [data-theme="light"] .pill-ok { color: #15803d; }
     [data-theme="light"] .pill-warn { color: #b45309; }
+    [data-theme="light"] .pill-danger { color: #b91c1c; }
 
-    section { padding: 34px 0; }
+    section { padding: 32px 0; }
     .section-head {
       display: flex;
       align-items: end;
@@ -228,12 +259,16 @@
       border-left: 4px solid var(--warn);
       background: rgba(245, 158, 11, 0.09);
       border-radius: 12px;
-      padding: 16px 18px;
+      padding: 15px 18px;
       margin-bottom: 16px;
     }
     .callout-info {
       border-left-color: var(--accent);
       background: rgba(56, 189, 248, 0.09);
+    }
+    .callout-ok {
+      border-left-color: var(--ok);
+      background: rgba(34, 197, 94, 0.1);
     }
 
     .hash-box {
@@ -248,6 +283,50 @@
       flex-wrap: wrap;
     }
     .hash-val { font-size: 0.85rem; word-break: break-all; color: var(--text); }
+
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 28px 20px;
+      text-align: center;
+      background: rgba(56, 189, 248, 0.05);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .dropzone.dragover {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--accent-2);
+    }
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.88rem;
+    }
+    .input:focus { outline: none; border-color: var(--accent); }
+
+    .result-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .result-row .meta { font-size: 0.8rem; color: var(--muted); font-weight: 700; min-width: 72px; }
+    .result-row code { font-size: 0.82rem; word-break: break-all; flex: 1; }
 
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .tab-btn {
@@ -345,16 +424,17 @@
         <span>HashSignCheck</span>
       </a>
       <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#online-checker">Online Checker</a>
         <a href="#downloads">Downloads</a>
-        <a href="#features">Features</a>
         <a href="#verification">Verification</a>
+        <a href="#trust">Trust & Transparency</a>
         <a href="#security">Security & AV</a>
-        <a href="#quickstart">Quick Start</a>
         <a href="#faq">FAQ</a>
       </nav>
       <div class="mini-actions">
+        <button class="btn btn-sm" id="langToggle" type="button" aria-label="Toggle language">EN / VI</button>
         <button class="btn btn-sm" id="themeToggle" type="button" aria-label="Toggle color theme">Theme</button>
-        <a class="btn btn-sm btn-primary" href="https://github.com/hashsigncheck" target="_blank" rel="noopener noreferrer">Org</a>
+        <a class="btn btn-sm btn-primary" href="https://github.com/sleep-zzz0/HashSignCheck" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
       </div>
     </div>
   </header>
@@ -363,37 +443,37 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="eyebrow">Portable Windows Utility · Rolling Release Channel</div>
+          <div class="eyebrow">Pinned Release v2.0.2 · Open Source · Zero-Upload</div>
           <h1>Verify hashes, signatures & reputations cleanly.</h1>
           <p class="lead">
-            <strong>HashSignCheck</strong> is a lightweight Windows verification utility for inspecting file hashes
-            (including SHA-256), checking Authenticode digital signatures, integrating into the user-level context
-            menu, and running zero-upload VirusTotal hash lookups.
+            <strong>HashSignCheck</strong> is an open-source, portable Windows utility for inspecting file hashes
+            (MD5, SHA-1, SHA-256, SHA-512), checking Authenticode digital signatures, integrating into the user-level
+            Explorer context menu, and running zero-upload VirusTotal hash lookups.
           </p>
 
           <div class="cta-row">
-            <a class="btn btn-primary" href="https://github.com/sleep-zzz0/HashSignCheck/releases/latest" target="_blank" rel="noopener noreferrer">
-              Download Latest Release
+            <a class="btn btn-primary" href="https://github.com/sleep-zzz0/HashSignCheck/blob/main/app.py" target="_blank" rel="noopener noreferrer">
+              Audit & Run Source (Recommended)
             </a>
-            <a class="btn btn-soft" href="https://github.com/sleep-zzz0/HashSignCheck/releases/" target="_blank" rel="noopener noreferrer">
-              All Releases
+            <a class="btn btn-soft" href="https://github.com/sleep-zzz0/HashSignCheck/releases/tag/v2.0.2" target="_blank" rel="noopener noreferrer">
+              Download v2.0.2 Release
             </a>
-            <a class="btn" href="https://github.com/sleep-zzz0/HashSignCheck" target="_blank" rel="noopener noreferrer">
-              Source Code
+            <a class="btn" href="#online-checker">
+              Try In-Browser Hasher
             </a>
-            <button class="btn" type="button" id="openSourceModal">Run from Source</button>
+            <button class="btn" type="button" id="openSourceModal">Run Commands</button>
           </div>
 
           <div class="mini-actions">
             <a class="btn btn-sm" href="https://www.virustotal.com/gui/file/5732d7743e9476ebef1320224a7423b229e7eac364d41d2f6848e48695be7f9f/detection" target="_blank" rel="noopener noreferrer">
-              VirusTotal Detection
+              VT Report (v2.0.2)
             </a>
-            <button class="btn btn-sm" type="button" data-copy="5732d7743e9476ebef1320224a7423b229e7eac364d41d2f6848e48695be7f9f" data-label="Reference SHA-256">
-              Copy Reference SHA-256
+            <button class="btn btn-sm" type="button" data-copy="5732d7743e9476ebef1320224a7423b229e7eac364d41d2f6848e48695be7f9f" data-label="v2.0.2 SHA-256">
+              Copy v2.0.2 SHA-256
             </button>
-            <button class="btn btn-sm" type="button" data-copy="https://github.com/sleep-zzz0/HashSignCheck/releases/" data-label="Releases URL">
-              Copy Releases Link
-            </button>
+            <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/actions" target="_blank" rel="noopener noreferrer">
+              CI Build Logs
+            </a>
             <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/issues" target="_blank" rel="noopener noreferrer">
               Report Issue
             </a>
@@ -401,20 +481,77 @@
         </div>
 
         <aside class="card" aria-label="Release status summary">
-          <h3>Channel Status</h3>
+          <h3>Verified Release Snapshot</h3>
           <ul class="status-list">
-            <li><span class="label">Release Channel</span><span class="pill pill-ok">Rolling / Latest</span></li>
-            <li><span class="label">Platform</span><strong>Windows (x64)</strong></li>
-            <li><span class="label">Binary Signing</span><span class="pill pill-warn">Unsigned Build</span></li>
-            <li><span class="label">Upload Policy</span><strong>Hash-only Lookup</strong></li>
-            <li><span class="label">Safer Option</span><strong>Python Source (<code>app.py</code>)</strong></li>
+            <li><span class="label">Pinned Version</span><span class="pill pill-ok">v2.0.2</span></li>
+            <li><span class="label">Maintainer Repo</span><a href="https://github.com/sleep-zzz0/HashSignCheck" target="_blank" rel="noopener noreferrer"><strong>sleep-zzz0/HashSignCheck</strong></a></li>
+            <li><span class="label">Official Portal</span><a href="https://github.com/hashsigncheck/hashsigncheck.github.io" target="_blank" rel="noopener noreferrer"><strong>hashsigncheck.github.io</strong></a></li>
+            <li><span class="label">Binary Signing</span><span class="pill pill-warn">Unsigned (No EV Cert)</span></li>
+            <li><span class="label">VT Reference (v2.0.2)</span><span class="pill pill-warn">4/69 Heuristic</span></li>
+            <li><span class="label">Safest Method</span><strong>Python Source (<code>app.py</code>)</strong></li>
           </ul>
           <div class="mini-actions">
-            <a class="btn btn-sm btn-soft" href="#verification">Verify Guide</a>
-            <a class="btn btn-sm btn-warn" href="#security">False Positive Note</a>
-            <a class="btn btn-sm" href="https://github.com/hashsigncheck/hashsigncheck.github.io" target="_blank" rel="noopener noreferrer">Site Repo</a>
+            <a class="btn btn-sm btn-ok" href="#online-checker">Check File Locally</a>
+            <a class="btn btn-sm btn-soft" href="#trust">Verify Ownership</a>
+            <a class="btn btn-sm btn-warn" href="#security">AV Disclosure</a>
           </div>
         </aside>
+      </div>
+    </section>
+
+    <section id="online-checker">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>In-Browser Zero-Upload Hash & Signature Checker</h2>
+            <p>100% client-side using Web Crypto API. Your file never leaves your computer.</p>
+          </div>
+          <span class="pill pill-ok">Zero Network Upload</span>
+        </div>
+
+        <div class="card">
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Select or drop a file to hash locally">
+            <div style="font-size:1.05rem;font-weight:700;margin-bottom:4px;">Drop any file here or click to select</div>
+            <div class="label" style="font-size:0.88rem;">Calculates SHA-1, SHA-256, and SHA-512 locally in your browser + checks MZ/PE header</div>
+            <input type="file" id="fileInput" hidden />
+          </div>
+
+          <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <input class="input" id="expectedHashInput" type="text" placeholder="Optional: Paste expected SHA-256 / SHA-1 / SHA-512 hash to compare..." style="flex:1;min-width:240px;" />
+            <button class="btn btn-soft btn-sm" type="button" id="fillRefBtn">Use v2.0.2 Ref Hash</button>
+            <button class="btn btn-sm" type="button" id="clearCheckerBtn">Clear</button>
+          </div>
+
+          <div id="checkerStatus" style="margin-top:12px;font-size:0.9rem;" class="label"></div>
+
+          <div class="result-grid" id="checkerResults" style="display:none;">
+            <div class="result-row">
+              <span class="meta">FILE</span>
+              <code id="resFile">-</code>
+              <span id="resMatch" class="pill" style="display:none;"></span>
+            </div>
+            <div class="result-row">
+              <span class="meta">SHA-256</span>
+              <code id="resSha256">-</code>
+              <button class="btn btn-sm" type="button" id="copyResSha256">Copy</button>
+              <a class="btn btn-sm btn-soft" id="vtResLink" href="#" target="_blank" rel="noopener noreferrer">VT Lookup</a>
+            </div>
+            <div class="result-row">
+              <span class="meta">SHA-1</span>
+              <code id="resSha1">-</code>
+              <button class="btn btn-sm" type="button" id="copyResSha1">Copy</button>
+            </div>
+            <div class="result-row">
+              <span class="meta">SHA-512</span>
+              <code id="resSha512">-</code>
+              <button class="btn btn-sm" type="button" id="copyResSha512">Copy</button>
+            </div>
+            <div class="result-row">
+              <span class="meta">HEADER</span>
+              <code id="resHeader">-</code>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -423,38 +560,34 @@
         <div class="section-head">
           <div>
             <h2>Downloads & Distribution Channels</h2>
-            <p>Channel URLs stay stable across updates so bookmarks and scripts do not break.</p>
-          </div>
-          <div class="mini-actions">
-            <a class="btn btn-sm btn-primary" href="https://github.com/sleep-zzz0/HashSignCheck/releases/latest" target="_blank" rel="noopener noreferrer">Direct Latest</a>
-            <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">ZIP Source</a>
+            <p>Pinned release links point directly to <code>v2.0.2</code> so you know the exact artifact you are verifying.</p>
           </div>
         </div>
 
         <div class="grid-3">
           <div class="card">
-            <h3>Latest Binary Release</h3>
-            <p class="label">Prebuilt standalone Windows executable published under the latest GitHub Release tag.</p>
+            <h3>1. Run from Source (Safest)</h3>
+            <p class="label">Review <code>app.py</code> directly with zero binary packing overhead or SmartScreen prompts.</p>
             <div class="mini-actions">
-              <a class="btn btn-sm btn-primary" href="https://github.com/sleep-zzz0/HashSignCheck/releases/" target="_blank" rel="noopener noreferrer">Open Releases</a>
-              <button class="btn btn-sm" type="button" data-copy="https://github.com/sleep-zzz0/HashSignCheck/releases/" data-label="Releases link">Copy URL</button>
+              <a class="btn btn-sm btn-primary" href="https://github.com/sleep-zzz0/HashSignCheck/blob/main/app.py" target="_blank" rel="noopener noreferrer">View app.py</a>
+              <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/archive/refs/tags/v2.0.2.zip" target="_blank" rel="noopener noreferrer">Source ZIP</a>
             </div>
           </div>
 
           <div class="card">
-            <h3>Source Archive (Recommended)</h3>
-            <p class="label">Audit and execute <code>app.py</code> directly without trusting a third-party packed binary.</p>
+            <h3>2. Pinned v2.0.2 Release</h3>
+            <p class="label">Standalone Windows executable built via GitHub Actions from tag <code>v2.0.2</code>.</p>
             <div class="mini-actions">
-              <a class="btn btn-sm btn-soft" href="https://github.com/sleep-zzz0/HashSignCheck/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">Download ZIP</a>
-              <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/blob/main/app.py" target="_blank" rel="noopener noreferrer">View app.py</a>
+              <a class="btn btn-sm btn-soft" href="https://github.com/sleep-zzz0/HashSignCheck/releases/tag/v2.0.2" target="_blank" rel="noopener noreferrer">Open v2.0.2</a>
+              <button class="btn btn-sm" type="button" data-copy="https://github.com/sleep-zzz0/HashSignCheck/releases/tag/v2.0.2" data-label="v2.0.2 URL">Copy URL</button>
             </div>
           </div>
 
           <div class="card">
-            <h3>Release History & Assets</h3>
-            <p class="label">Browse changelogs, check asset checksums, and compare previous builds.</p>
+            <h3>3. All Releases & Audit Trail</h3>
+            <p class="label">Compare historical builds, commit diffs, and GitHub Actions build logs.</p>
             <div class="mini-actions">
-              <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/releases/" target="_blank" rel="noopener noreferrer">Browse Releases</a>
+              <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/releases" target="_blank" rel="noopener noreferrer">All Releases</a>
               <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/commits/main" target="_blank" rel="noopener noreferrer">Commit Log</a>
             </div>
           </div>
@@ -462,30 +595,39 @@
       </div>
     </section>
 
-    <section id="features">
+    <section id="trust">
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>Core Capabilities</h2>
-            <p>Built for fast local triage without sending private binaries to external servers.</p>
+            <h2>Trust, Ownership & Security Policy</h2>
+            <p>Clear cross-links between this portal, the source repository, and build verification.</p>
           </div>
         </div>
 
-        <div class="grid-3">
+        <div class="grid-2">
           <div class="card">
-            <h3>Cryptographic Hashing</h3>
-            <p class="label">Compute file digests locally for integrity checks and release verification workflows.</p>
-            <button class="btn btn-sm" type="button" data-copy="Get-FileHash .\HashSignCheck.exe -Algorithm SHA256" data-label="SHA-256 command">Copy PowerShell Cmd</button>
+            <h3>Cross-Domain Ownership</h3>
+            <p class="label">
+              This GitHub Pages site (<code>hashsigncheck.github.io</code>) is the official static documentation and
+              browser-verification portal for the open-source repository
+              <a href="https://github.com/sleep-zzz0/HashSignCheck" target="_blank" rel="noopener noreferrer"><code>sleep-zzz0/HashSignCheck</code></a>.
+            </p>
+            <ul class="status-list" style="margin-bottom:0;">
+              <li><span class="label">Source Repository</span><a href="https://github.com/sleep-zzz0/HashSignCheck" target="_blank" rel="noopener noreferrer">github.com/sleep-zzz0/HashSignCheck</a></li>
+              <li><span class="label">Portal Repository</span><a href="https://github.com/hashsigncheck/hashsigncheck.github.io" target="_blank" rel="noopener noreferrer">github.com/hashsigncheck/hashsigncheck.github.io</a></li>
+              <li><span class="label">License</span><a href="https://github.com/sleep-zzz0/HashSignCheck/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Repository LICENSE</a></li>
+            </ul>
           </div>
+
           <div class="card">
-            <h3>Authenticode Inspection</h3>
-            <p class="label">Check certificate chains, signer status, and timestamp validity on Windows executables.</p>
-            <button class="btn btn-sm" type="button" data-copy="Get-AuthenticodeSignature .\HashSignCheck.exe | Format-List *" data-label="Signature command">Copy Signature Cmd</button>
-          </div>
-          <div class="card">
-            <h3>Context Menu & Lookup</h3>
-            <p class="label">Register user-scoped (<code>HKCU</code>) explorer actions and open VirusTotal hash lookups on demand.</p>
-            <a class="btn btn-sm" href="https://www.virustotal.com/" target="_blank" rel="noopener noreferrer">VirusTotal Home</a>
+            <h3>Privacy & Build Guarantee</h3>
+            <ul class="status-list" style="margin-bottom:0;">
+              <li><span class="label">Telemetry / Analytics</span><span class="pill pill-ok">None</span></li>
+              <li><span class="label">File Uploads</span><span class="pill pill-ok">Never (Hash-only)</span></li>
+              <li><span class="label">Registry Scope</span><span class="pill pill-ok">HKCU Only (No Admin)</span></li>
+              <li><span class="label">Dependencies</span><span class="label">Python stdlib + optional Pillow</span></li>
+              <li><span class="label">Vulnerability Reports</span><a href="https://github.com/sleep-zzz0/HashSignCheck/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a></li>
+            </ul>
           </div>
         </div>
       </div>
@@ -496,27 +638,24 @@
         <div class="section-head">
           <div>
             <h2>Checksum & Signature Verification</h2>
-            <p>Always confirm the digest printed on the active GitHub Release asset list before running any executable.</p>
-          </div>
-          <div class="mini-actions">
-            <a class="btn btn-sm btn-soft" href="https://github.com/sleep-zzz0/HashSignCheck/releases/" target="_blank" rel="noopener noreferrer">Check Active Assets</a>
+            <p>A matching hash proves file integrity against the listed build, not publisher identity (unsigned).</p>
           </div>
         </div>
 
         <div class="card">
           <div class="callout callout-info">
-            <strong>Rolling Release Note:</strong> Because release tags advance over time, treat the SHA-256 below as a
-            <strong>recorded reference snapshot</strong> and cross-check it against the exact asset attached to the
-            current GitHub Release before copying or deploying.
+            <strong>Pinned Reference (v2.0.2):</strong> SHA-256 below corresponds to the <code>HashSignCheck.exe</code>
+            snapshot scanned on VirusTotal (last checked <strong>2026-12-20</strong>). Always cross-check against the
+            GitHub Release tag before executing.
           </div>
 
           <div class="hash-box" style="margin-bottom: 14px;">
             <div>
-              <div class="label" style="font-size: 0.8rem;">Reference SHA-256 Snapshot</div>
+              <div class="label" style="font-size: 0.8rem;">HashSignCheck.exe (v2.0.2) — SHA-256</div>
               <code class="hash-val" id="refHash">5732d7743e9476ebef1320224a7423b229e7eac364d41d2f6848e48695be7f9f</code>
             </div>
             <div class="mini-actions">
-              <button class="btn btn-sm btn-primary" type="button" data-copy="5732d7743e9476ebef1320224a7423b229e7eac364d41d2f6848e48695be7f9f" data-label="Reference SHA-256">Copy Hash</button>
+              <button class="btn btn-sm btn-primary" type="button" data-copy="5732d7743e9476ebef1320224a7423b229e7eac364d41d2f6848e48695be7f9f" data-label="v2.0.2 SHA-256">Copy Hash</button>
               <a class="btn btn-sm" href="https://www.virustotal.com/gui/file/5732d7743e9476ebef1320224a7423b229e7eac364d41d2f6848e48695be7f9f/detection" target="_blank" rel="noopener noreferrer">VT Report</a>
             </div>
           </div>
@@ -536,6 +675,7 @@ $sig = Get-AuthenticodeSignature -FilePath $file
 [PSCustomObject]@{
   Path          = (Resolve-Path $file).Path
   SHA256        = $actual
+  MatchRef      = ($actual -eq "5732D7743E9476EBEF1320224A7423B229E7EAC364D41D2F6848E48695BE7F9F")
   SignerStatus  = $sig.Status
   SignerSubject = $sig.SignerCertificate.Subject
 }</pre>
@@ -566,7 +706,7 @@ shasum -a 256 HashSignCheck.exe</pre>
         <div class="section-head">
           <div>
             <h2>Security & Antivirus Transparency</h2>
-            <p>Why unsigned single-file Python binaries occasionally trigger heuristic alerts.</p>
+            <p>Objective disclosure of unsigned binary warnings and VirusTotal results.</p>
           </div>
           <div class="mini-actions">
             <a class="btn btn-sm btn-warn" href="https://www.virustotal.com/gui/file/5732d7743e9476ebef1320224a7423b229e7eac364d41d2f6848e48695be7f9f/detection" target="_blank" rel="noopener noreferrer">Open VirusTotal</a>
@@ -574,79 +714,45 @@ shasum -a 256 HashSignCheck.exe</pre>
         </div>
 
         <div class="callout">
-          <strong>False Positive Disclosure:</strong> Single-file packers (such as PyInstaller <code>--onefile</code>)
-          extract runtime components into memory or temporary folders and interact with Windows APIs/registry keys.
-          Without a commercial EV/OV code-signing certificate and long-term reputation history, a small minority of
-          engines may flag a build heuristically.
+          <strong>Honest Risk Disclosure:</strong> <code>HashSignCheck.exe</code> is <strong>not</strong> signed with a
+          commercial OV/EV Authenticode certificate. As a PyInstaller <code>--onefile</code> binary that accesses Windows
+          Registry (<code>HKCU</code>) and PowerShell (<code>Get-AuthenticodeSignature</code>), it currently receives
+          <strong>4/69 heuristic detections</strong> on VirusTotal (Arctic Wolf, DeepInstinct, SecureAge, SentinelOne Static ML).
+          If you do not trust an unsigned executable, <strong>run directly from <code>app.py</code></strong> or inspect
+          the build locally.
         </div>
 
         <div class="card" style="overflow-x: auto;">
           <table>
             <thead>
               <tr>
-                <th>Scenario</th>
-                <th>Risk Profile</th>
-                <th>Recommended Action</th>
-                <th>Quick Link</th>
+                <th>Usage Method</th>
+                <th>Trust Level</th>
+                <th>Notes</th>
+                <th>Link</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Running from Source (<code>app.py</code>)</strong></td>
-                <td><span class="pill pill-ok">Lowest</span></td>
-                <td>Inspect the script directly and run inside a clean Python environment.</td>
+                <td><strong>In-Browser Hasher (Above)</strong></td>
+                <td><span class="pill pill-ok">No Download</span></td>
+                <td>Runs inside your browser sandbox via Web Crypto API; zero bytes uploaded.</td>
+                <td><a href="#online-checker">Open Checker</a></td>
+              </tr>
+              <tr>
+                <td><strong>Python Source (<code>app.py</code>)</strong></td>
+                <td><span class="pill pill-ok">Highest Auditability</span></td>
+                <td>Inspect every line of code before running in your own Python environment.</td>
                 <td><a href="https://github.com/sleep-zzz0/HashSignCheck/blob/main/app.py" target="_blank" rel="noopener noreferrer">app.py</a></td>
               </tr>
               <tr>
-                <td><strong>Signed / Reputable Release</strong></td>
-                <td><span class="pill pill-ok">Low</span></td>
-                <td>Match SHA-256 against the active GitHub Release notes before execution.</td>
-                <td><a href="https://github.com/sleep-zzz0/HashSignCheck/releases/" target="_blank" rel="noopener noreferrer">Releases</a></td>
-              </tr>
-              <tr>
-                <td><strong>Unsigned Packed EXE</strong></td>
-                <td><span class="pill pill-warn">Heuristic AV</span></td>
-                <td>Expect SmartScreen or vendor warnings; verify hash and review VT detections.</td>
+                <td><strong>Unsigned EXE (v2.0.2)</strong></td>
+                <td><span class="pill pill-warn">4/69 VT Heuristic</span></td>
+                <td>Verify SHA-256 matches <code>5732d774...f9f</code> before executing.</td>
                 <td><a href="https://www.virustotal.com/gui/file/5732d7743e9476ebef1320224a7423b229e7eac364d41d2f6848e48695be7f9f/detection" target="_blank" rel="noopener noreferrer">VT Report</a></td>
               </tr>
             </tbody>
           </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="quickstart">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Quick Start</h2>
-            <p>Clone, inspect, and run from source or maintain the GitHub Pages portal.</p>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <h3>Run from Python Source</h3>
-            <div class="code-wrap">
-              <button class="btn btn-sm code-copy" type="button" data-copy-target="code-src">Copy</button>
-              <pre id="code-src">git clone https://github.com/sleep-zzz0/HashSignCheck.git
-cd HashSignCheck
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-python app.py</pre>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>Clone Distribution Portal</h3>
-            <div class="code-wrap">
-              <button class="btn btn-sm code-copy" type="button" data-copy-target="code-pages">Copy</button>
-              <pre id="code-pages">git clone https://github.com/hashsigncheck/hashsigncheck.github.io.git
-cd hashsigncheck.github.io
-# Edit index.html and push to main for GitHub Pages</pre>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -656,21 +762,21 @@ cd hashsigncheck.github.io
         <div class="section-head">
           <div>
             <h2>Frequently Asked Questions</h2>
-            <p>Answers for maintainers, security reviewers, and end users.</p>
+            <p>Clear answers for users, reviewers, and automated security scanners.</p>
           </div>
         </div>
 
         <details>
-          <summary>Why does this page avoid pinning a specific version number?</summary>
-          <p>Pointing buttons to <code>/releases/</code> and <code>/releases/latest</code> keeps bookmarks working across updates without editing HTML on every release.</p>
+          <summary>Why is this portal on hashsigncheck.github.io while the repo is under sleep-zzz0?</summary>
+          <p><code>hashsigncheck</code> is the dedicated GitHub Pages project site hosting documentation and the client-side browser tool, while <code>sleep-zzz0/HashSignCheck</code> holds the primary source code and releases.</p>
         </details>
         <details>
-          <summary>Does HashSignCheck upload my files to VirusTotal?</summary>
-          <p>No. Lookups are designed around file hashes rather than uploading full binaries, keeping local files on your machine.</p>
+          <summary>Does a matching SHA-256 guarantee the file is safe?</summary>
+          <p>No. A matching hash only proves the file is bit-for-bit identical to the published reference snapshot. Always review the source code (<code>app.py</code>) or decide based on your own risk tolerance when running unsigned binaries.</p>
         </details>
         <details>
-          <summary>How can I contribute or report a false positive?</summary>
-          <p>Open an issue or pull request in <a href="https://github.com/sleep-zzz0/HashSignCheck/issues" target="_blank" rel="noopener noreferrer">HashSignCheck Issues</a> with the exact release tag, SHA-256 checksum, and scanner output.</p>
+          <summary>Does HashSignCheck or this website upload my files anywhere?</summary>
+          <p>No. Both the desktop app and the in-browser checker above compute hashes strictly on your local machine. VirusTotal links only query by SHA-256 hash.</p>
         </details>
       </div>
     </section>
@@ -679,12 +785,12 @@ cd hashsigncheck.github.io
   <footer>
     <div class="container footer-grid">
       <div>
-        <strong>HashSignCheck</strong> · Static portal hosted on GitHub Pages
+        <strong>HashSignCheck v2.0.2</strong> · Static open-source portal on GitHub Pages
       </div>
       <div class="mini-actions">
-        <a class="btn btn-sm" href="https://github.com/hashsigncheck" target="_blank" rel="noopener noreferrer">Organization</a>
-        <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck" target="_blank" rel="noopener noreferrer">Repository</a>
-        <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/releases/" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck" target="_blank" rel="noopener noreferrer">Source Repo</a>
+        <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/releases/tag/v2.0.2" target="_blank" rel="noopener noreferrer">v2.0.2 Release</a>
+        <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
         <button class="btn btn-sm" type="button" id="topBtn">Back to Top</button>
       </div>
     </div>
@@ -695,7 +801,7 @@ cd hashsigncheck.github.io
       <h3 id="sourceModalTitle" style="margin:0;">Run from Source (Recommended)</h3>
       <button class="btn btn-sm" type="button" id="closeSourceModal">Close</button>
     </div>
-    <p class="label">Running <code>app.py</code> directly lets you audit the code first and avoids unsigned-packer heuristics.</p>
+    <p class="label">Running <code>app.py</code> directly lets you audit the code and avoids unsigned-packer heuristics.</p>
     <div class="code-wrap" style="margin-bottom:14px;">
       <button class="btn btn-sm code-copy" type="button" data-copy-target="modal-code">Copy</button>
       <pre id="modal-code">git clone https://github.com/sleep-zzz0/HashSignCheck.git
@@ -703,8 +809,8 @@ cd HashSignCheck
 python app.py</pre>
     </div>
     <div class="mini-actions">
-      <a class="btn btn-sm btn-primary" href="https://github.com/sleep-zzz0/HashSignCheck" target="_blank" rel="noopener noreferrer">Open Repo</a>
-      <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/releases/" target="_blank" rel="noopener noreferrer">Releases</a>
+      <a class="btn btn-sm btn-primary" href="https://github.com/sleep-zzz0/HashSignCheck/blob/main/app.py" target="_blank" rel="noopener noreferrer">Inspect app.py</a>
+      <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/releases/tag/v2.0.2" target="_blank" rel="noopener noreferrer">v2.0.2 Release</a>
     </div>
   </dialog>
 
@@ -712,6 +818,7 @@ python app.py</pre>
 
   <script>
     (function () {
+      const REF_SHA256 = "5732d7743e9476ebef1320224a7423b229e7eac364d41d2f6848e48695be7f9f";
       const root = document.documentElement;
       const themeBtn = document.getElementById("themeToggle");
       const toast = document.getElementById("toast");
@@ -752,6 +859,12 @@ python app.py</pre>
         showToast("Theme: " + next);
       });
 
+      document.getElementById("langToggle").addEventListener("click", () => {
+        const cur = root.getAttribute("lang") === "vi" ? "en" : "vi";
+        root.setAttribute("lang", cur);
+        showToast(cur === "vi" ? "Đã chuyển: VI (giao diện giữ thuật ngữ kỹ thuật)" : "Language: EN");
+      });
+
       document.querySelectorAll("[data-copy]").forEach((btn) => {
         btn.addEventListener("click", () => copyText(btn.getAttribute("data-copy"), btn.getAttribute("data-label")));
       });
@@ -782,6 +895,112 @@ python app.py</pre>
       document.getElementById("topBtn").addEventListener("click", () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
+
+      // In-Browser Zero-Upload Hasher (Web Crypto API)
+      const dropzone = document.getElementById("dropzone");
+      const fileInput = document.getElementById("fileInput");
+      const expectedInput = document.getElementById("expectedHashInput");
+      const statusEl = document.getElementById("checkerStatus");
+      const resultsEl = document.getElementById("checkerResults");
+      const resMatch = document.getElementById("resMatch");
+      let lastHashes = { sha1: "", sha256: "", sha512: "" };
+
+      function toHex(buf) {
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      function formatBytes(n) {
+        if (n < 1024) return n + " B";
+        const units = ["KB", "MB", "GB"];
+        let v = n / 1024, i = 0;
+        while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+        return v.toFixed(2) + " " + units[i];
+      }
+
+      function compareExpected() {
+        const exp = expectedInput.value.replace(/[^0-9a-fA-F]/g, "").toLowerCase();
+        if (!exp || !lastHashes.sha256) {
+          resMatch.style.display = "none";
+          return;
+        }
+        const matched = Object.entries(lastHashes).filter(([, v]) => v === exp).map(([k]) => k.toUpperCase());
+        resMatch.style.display = "inline-block";
+        if (matched.length) {
+          resMatch.className = "pill pill-ok";
+          resMatch.textContent = "MATCH (" + matched.join(", ") + ")";
+        } else {
+          resMatch.className = "pill pill-danger";
+          resMatch.textContent = "MISMATCH";
+        }
+      }
+
+      async function hashFile(file) {
+        if (!file) return;
+        statusEl.textContent = "Hashing locally in browser...";
+        resultsEl.style.display = "none";
+        try {
+          const buf = await file.arrayBuffer();
+          const [s1, s256, s512] = await Promise.all([
+            crypto.subtle.digest("SHA-1", buf),
+            crypto.subtle.digest("SHA-256", buf),
+            crypto.subtle.digest("SHA-512", buf)
+          ]);
+          lastHashes = { sha1: toHex(s1), sha256: toHex(s256), sha512: toHex(s512) };
+
+          const bytes = new Uint8Array(buf);
+          let hdr = "Binary / Unknown";
+          if (bytes.length >= 2 && bytes[0] === 0x4D && bytes[1] === 0x5A) {
+            hdr = "MZ / Windows PE Executable";
+          } else if (bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4B) {
+            hdr = "ZIP / Archive Container";
+          } else if (bytes.length >= 4 && bytes[0] === 0x7F && bytes[1] === 0x45 && bytes[2] === 0x4C && bytes[3] === 0x46) {
+            hdr = "ELF Executable (Linux)";
+          } else if (bytes.length >= 4 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) {
+            hdr = "PDF Document";
+          }
+
+          document.getElementById("resFile").textContent = file.name + " (" + formatBytes(file.size) + ")";
+          document.getElementById("resSha256").textContent = lastHashes.sha256;
+          document.getElementById("resSha1").textContent = lastHashes.sha1;
+          document.getElementById("resSha512").textContent = lastHashes.sha512;
+          document.getElementById("resHeader").textContent = hdr;
+          document.getElementById("vtResLink").href = "https://www.virustotal.com/gui/file/" + lastHashes.sha256;
+
+          resultsEl.style.display = "grid";
+          statusEl.textContent = "Done — computed strictly in memory (zero upload).";
+          compareExpected();
+        } catch (err) {
+          statusEl.textContent = "Error reading file: " + err.message;
+        }
+      }
+
+      dropzone.addEventListener("click", () => fileInput.click());
+      dropzone.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") fileInput.click(); });
+      fileInput.addEventListener("change", () => hashFile(fileInput.files[0]));
+      dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        if (e.dataTransfer.files.length) hashFile(e.dataTransfer.files[0]);
+      });
+
+      expectedInput.addEventListener("input", compareExpected);
+      document.getElementById("fillRefBtn").addEventListener("click", () => {
+        expectedInput.value = REF_SHA256;
+        compareExpected();
+        showToast("Filled v2.0.2 reference SHA-256");
+      });
+      document.getElementById("clearCheckerBtn").addEventListener("click", () => {
+        fileInput.value = "";
+        expectedInput.value = "";
+        lastHashes = { sha1: "", sha256: "", sha512: "" };
+        resultsEl.style.display = "none";
+        statusEl.textContent = "";
+      });
+      document.getElementById("copyResSha256").addEventListener("click", () => copyText(lastHashes.sha256, "SHA-256"));
+      document.getElementById("copyResSha1").addEventListener("click", () => copyText(lastHashes.sha1, "SHA-1"));
+      document.getElementById("copyResSha512").addEventListener("click", () => copyText(lastHashes.sha512, "SHA-512"));
     })();
   </script>
 </body>
