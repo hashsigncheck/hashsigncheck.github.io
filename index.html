@@ -1,917 +1,255 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="HashSignCheck v2.0.2 source audit & local Web Crypto verification portal. Inspect app.py, verify SHA-256 hashes locally via DevTools-auditable client JS, and review cross-repo build provenance." />
-  <meta name="robots" content="index,follow" />
-  <meta property="og:title" content="HashSignCheck v2.0.2 — Source Audit & Local Verification Portal" />
-  <meta property="og:description" content="Open-source file integrity & Authenticode inspector. Audit app.py, compute SHA-256 locally in your browser, and check GitHub Actions build provenance." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://hashsigncheck.github.io/" />
-  <link rel="canonical" href="https://hashsigncheck.github.io/" />
-  <title>HashSignCheck v2.0.2 — Source Audit & Local Verification Portal</title>
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareSourceCode",
-    "name": "HashSignCheck",
-    "version": "2.0.2",
-    "runtimePlatform": "Python 3.10+ (Windows 10/11 x64)",
-    "codeRepository": "https://github.com/sleep-zzz0/HashSignCheck",
-    "url": "https://hashsigncheck.github.io/",
-    "license": "https://github.com/sleep-zzz0/HashSignCheck/blob/main/LICENSE",
-    "author": {
-      "@type": "Person",
-      "name": "sleep-zzz0",
-      "url": "https://github.com/sleep-zzz0"
-    }
-  }
-  </script>
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="HashSignCheck — verify file integrity, calculate cryptographic hashes, and inspect Windows digital signatures.">
+  <meta name="keywords" content="HashSignCheck, file hash, SHA-256, checksum, file integrity, Authenticode, digital signature">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HashSignCheck — Verify. Inspect. Trust.">
+  <meta property="og:description" content="A modern Windows utility for file hash verification and digital signature inspection. Try SHA hashing directly in your browser.">
+  <meta property="og:url" content="https://hashsigncheck.github.io/">
+  <title>HashSignCheck — Verify. Inspect. Trust.</title>
+  <link rel="canonical" href="https://hashsigncheck.github.io/">
   <style>
     :root {
-      --bg: #070b14;
-      --bg-elev: #0e1525;
-      --card: rgba(16, 24, 42, 0.84);
-      --card-solid: #11192d;
-      --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(56, 189, 248, 0.48);
-      --text: #e6edf7;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #22d3ee;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
-      --radius: 16px;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      --sans: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color-scheme: dark;
+      --bg:#080d18; --panel:#101a2b; --panel2:#0d1524; --line:#23334b;
+      --text:#edf4ff; --muted:#9aabc4; --cyan:#58d7f5; --blue:#729bff;
+      --green:#58dfad; --amber:#f4c76b; --red:#ff7f91; --radius:22px;
+      --shadow:0 24px 70px rgba(0,0,0,.32);
     }
-
-    [data-theme="light"] {
-      --bg: #f4f7fb;
-      --bg-elev: #ffffff;
-      --card: rgba(255, 255, 255, 0.94);
-      --card-solid: #ffffff;
-      --border: rgba(15, 23, 42, 0.12);
-      --border-strong: rgba(2, 132, 199, 0.45);
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #0284c7;
-      --accent-2: #0ea5e9;
-      --ok: #15803d;
-      --warn: #b45309;
-      --danger: #b91c1c;
-      --shadow: 0 18px 45px rgba(15, 23, 42, 0.1);
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      font-family: var(--sans);
-      color: var(--text);
-      background:
-        radial-gradient(900px 500px at 15% -10%, rgba(56, 189, 248, 0.16), transparent 60%),
-        radial-gradient(750px 450px at 90% 5%, rgba(34, 211, 238, 0.1), transparent 60%),
-        var(--bg);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code, pre { font-family: var(--mono); }
-
-    .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(14px);
-      background: color-mix(in srgb, var(--bg) 82%, transparent);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      min-height: 66px;
-      flex-wrap: wrap;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: var(--text);
-    }
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #04101f;
-      font-weight: 900;
-      font-size: 0.9rem;
-    }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      font-size: 0.92rem;
-    }
-    .nav-links a { color: var(--muted); font-weight: 500; }
-    .nav-links a:hover { color: var(--text); text-decoration: none; }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 15px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--card-solid);
-      color: var(--text);
-      font-weight: 600;
-      font-size: 0.92rem;
-      cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease;
-      text-decoration: none !important;
-    }
-    .btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #04101f;
-      border-color: transparent;
-      font-weight: 700;
-    }
-    .btn-soft { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.36); }
-    .btn-warn { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.5); color: #fde68a; }
-    [data-theme="light"] .btn-warn { color: #92400e; }
-    .btn-sm { padding: 7px 11px; font-size: 0.83rem; border-radius: 9px; }
-
-    .hero { padding: 50px 0 28px; }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.35fr 0.9fr;
-      gap: 24px;
-      align-items: start;
-    }
-    @media (max-width: 920px) { .hero-grid { grid-template-columns: 1fr; } }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      margin-bottom: 14px;
-    }
-    h1 {
-      margin: 0 0 14px;
-      font-size: clamp(2.05rem, 4.2vw, 3.1rem);
-      line-height: 1.12;
-      letter-spacing: -0.03em;
-    }
-    .lead { color: var(--muted); font-size: 1.04rem; margin: 0 0 20px; max-width: 64ch; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    .mini-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: var(--shadow);
-    }
-    .card h2, .card h3 { margin-top: 0; letter-spacing: -0.02em; }
-
-    .status-list { list-style: none; padding: 0; margin: 12px 0 16px; display: grid; gap: 10px; }
-    .status-list li {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px dashed var(--border);
-      font-size: 0.92rem;
-    }
-    .status-list li:last-child { border-bottom: 0; padding-bottom: 0; }
-    .label { color: var(--muted); }
-    .pill {
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .pill-ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
-    .pill-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
-    .pill-danger { background: rgba(239, 68, 68, 0.18); color: #f87171; }
-    [data-theme="light"] .pill-ok { color: #15803d; }
-    [data-theme="light"] .pill-warn { color: #b45309; }
-    [data-theme="light"] .pill-danger { color: #b91c1c; }
-
-    section { padding: 30px 0; }
-    .section-head {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-    .section-head h2 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
-    .section-head p { margin: 0; color: var(--muted); font-size: 0.94rem; }
-
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    @media (max-width: 860px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
-
-    .callout {
-      border-left: 4px solid var(--warn);
-      background: rgba(245, 158, 11, 0.09);
-      border-radius: 12px;
-      padding: 15px 18px;
-      margin-bottom: 16px;
-    }
-    .callout-info {
-      border-left-color: var(--accent);
-      background: rgba(56, 189, 248, 0.09);
-    }
-
-    .hash-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--bg-elev);
-      border: 1px solid var(--border);
-      flex-wrap: wrap;
-    }
-    .hash-val { font-size: 0.85rem; word-break: break-all; color: var(--text); }
-
-    .dropzone {
-      border: 2px dashed var(--border-strong);
-      border-radius: 14px;
-      padding: 26px 20px;
-      text-align: center;
-      background: rgba(56, 189, 248, 0.05);
-      cursor: pointer;
-    }
-    .dropzone.dragover { background: rgba(56, 189, 248, 0.14); }
-    .input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-elev);
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 0.88rem;
-    }
-    .result-grid { display: grid; gap: 10px; margin-top: 14px; }
-    .result-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--bg-elev);
-      border: 1px solid var(--border);
-      flex-wrap: wrap;
-    }
-    .result-row .meta { font-size: 0.8rem; color: var(--muted); font-weight: 700; min-width: 72px; }
-    .result-row code { font-size: 0.82rem; word-break: break-all; flex: 1; }
-
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .tab-btn {
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-elev);
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      color: #04101f;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      border-color: transparent;
-    }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    pre {
-      margin: 0;
-      padding: 16px;
-      border-radius: 12px;
-      background: var(--bg-elev);
-      border: 1px solid var(--border);
-      overflow-x: auto;
-      font-size: 0.85rem;
-      line-height: 1.55;
-    }
-    .code-wrap { position: relative; }
-    .code-copy { position: absolute; top: 10px; right: 10px; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { color: var(--muted); font-weight: 600; font-size: 0.83rem; text-transform: uppercase; letter-spacing: 0.04em; }
-
-    details {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--card);
-      padding: 14px 16px;
-      margin-bottom: 10px;
-    }
-    summary { cursor: pointer; font-weight: 600; }
-    details p { margin: 10px 0 0; color: var(--muted); }
-
-    footer {
-      margin-top: 40px;
-      padding: 28px 0 44px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-    .footer-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; }
-
-    .toast {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      z-index: 100;
-      padding: 11px 16px;
-      border-radius: 12px;
-      background: var(--card-solid);
-      border: 1px solid var(--border-strong);
-      box-shadow: var(--shadow);
-      font-size: 0.9rem;
-      font-weight: 600;
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.18s ease;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-
-    dialog {
-      max-width: 680px;
-      width: calc(100% - 28px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--card-solid);
-      color: var(--text);
-      padding: 22px;
-      box-shadow: var(--shadow);
-    }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px); }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:radial-gradient(ellipse at 12% 0%,rgba(48,111,183,.22),transparent 38%),radial-gradient(ellipse at 90% 12%,rgba(37,183,197,.12),transparent 30%),var(--bg);color:var(--text);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:var(--cyan);text-decoration:none} a:hover{text-decoration:underline}
+    button,input,select{font:inherit}
+    button,.button{border:1px solid transparent;border-radius:13px;padding:11px 16px;font-weight:750;cursor:pointer;transition:.18s ease;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(88,215,245,.5);outline-offset:3px}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .primary{color:#06111b;background:linear-gradient(120deg,var(--cyan),#8ce9d3);box-shadow:0 8px 28px rgba(65,207,224,.16)}
+    .primary:hover{transform:translateY(-2px);filter:brightness(1.06)}
+    .secondary{background:#17243a;border-color:#30445f;color:var(--text)}
+    .secondary:hover{background:#1d304c}
+    .quiet{background:transparent;border-color:var(--line);color:var(--muted)}
+    .wrap{width:min(1160px,calc(100% - 40px));margin:auto}
+    .topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(18px);background:rgba(8,13,24,.78);border-bottom:1px solid rgba(105,139,183,.16)}
+    .nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .brand{display:flex;align-items:center;gap:12px;color:var(--text);font-weight:900;letter-spacing:-.04em;font-size:1.15rem}
+    .logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#173a59,#14213b);border:1px solid #32627d;display:grid;place-items:center;color:var(--cyan);font-size:23px;box-shadow:inset 0 0 22px rgba(88,215,245,.12)}
+    .navlinks{display:flex;align-items:center;gap:22px;color:var(--muted);font-size:.93rem}
+    .navlinks a{color:inherit}.navlinks a:hover{color:var(--text);text-decoration:none}
+    .lang{background:#111d30;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:9px 12px;max-width:155px}
+    .hero{padding:88px 0 66px;display:grid;grid-template-columns:1.12fr .88fr;align-items:center;gap:48px}
+    .eyebrow{display:inline-flex;gap:8px;align-items:center;border:1px solid #2c5268;background:rgba(27,82,105,.2);color:#9beafa;border-radius:999px;padding:6px 12px;font-size:.78rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+    h1{font-size:clamp(2.8rem,6vw,5.5rem);line-height:1.02;letter-spacing:-.065em;margin:22px 0}
+    .gradient{background:linear-gradient(100deg,#f4f8ff 10%,#6dddf4 60%,#8ee7c6);background-clip:text;-webkit-background-clip:text;color:transparent}
+    .lead{color:#afbdd2;font-size:1.15rem;max-width:660px}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 20px}
+    .micro{color:var(--muted);font-size:.85rem}
+    .hero-card{position:relative;padding:25px;border:1px solid #29405c;border-radius:28px;background:linear-gradient(155deg,rgba(24,42,67,.96),rgba(11,19,33,.96));box-shadow:var(--shadow);overflow:hidden}
+    .hero-card:before{content:"";position:absolute;width:250px;height:250px;right:-90px;top:-110px;border-radius:50%;background:rgba(66,207,230,.12);filter:blur(12px)}
+    .window-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.8rem;margin-bottom:23px}
+    .dots{display:flex;gap:6px}.dots i{width:8px;height:8px;background:#54708f;border-radius:50%}
+    .fake-file{display:flex;align-items:center;gap:13px;padding:16px;background:#0c1626;border:1px solid #263a54;border-radius:16px}
+    .fileicon{width:43px;height:43px;display:grid;place-items:center;background:#172d49;border-radius:12px;font-size:21px}
+    .filemeta{flex:1;min-width:0}.filemeta strong{display:block}.filemeta small{color:var(--muted)}
+    .verified{color:var(--green);font-size:.82rem;font-weight:800}
+    .hashline{margin-top:14px;padding:13px;border-radius:13px;background:#091321;border:1px solid #1e3048;overflow-wrap:anywhere}
+    .hashline small{color:var(--muted);display:block;margin-bottom:5px}.hashline code{color:#a8eafa;font-size:.82rem}
+    .section{padding:66px 0}
+    .section-head{max-width:720px;margin-bottom:30px}
+    h2{font-size:clamp(1.9rem,4vw,3rem);letter-spacing:-.045em;line-height:1.12;margin:0 0 12px}
+    .sub{color:var(--muted);margin:0}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .card{padding:23px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(17,29,48,.9),rgba(12,20,34,.92));border-radius:var(--radius)}
+    .card .ico{font-size:1.7rem}.card h3{margin:12px 0 7px;font-size:1.08rem}.card p{margin:0;color:var(--muted);font-size:.94rem}
+    .demo{border:1px solid #2a4561;border-radius:26px;background:linear-gradient(145deg,#111e32,#0c1524);padding:clamp(18px,3vw,30px);box-shadow:var(--shadow)}
+    .demo-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+    .local-pill{color:var(--green);font-size:.8rem;font-weight:800;background:rgba(57,190,143,.1);border:1px solid rgba(57,190,143,.25);padding:6px 10px;border-radius:999px}
+    .drop{border:1.5px dashed #42617f;border-radius:18px;background:rgba(9,18,31,.55);padding:32px 18px;text-align:center;transition:.2s}
+    .drop.drag{border-color:var(--cyan);background:rgba(55,168,194,.1)}
+    .drop .big{font-size:2.2rem}.drop p{color:var(--muted);margin:5px 0 16px}
+    .controls{display:grid;grid-template-columns:1fr 1.3fr auto;gap:12px;margin-top:17px}
+    .field label{display:block;color:var(--muted);font-size:.8rem;font-weight:750;margin:0 0 7px}
+    .field select,.field input{width:100%;padding:12px 13px;border-radius:12px;border:1px solid #30445f;background:#0a1423;color:var(--text);min-width:0}
+    .field input::placeholder{color:#71839d}
+    .result{display:none;margin-top:20px;padding:17px;border:1px solid #29415d;background:#091422;border-radius:16px}
+    .result.show{display:block}.result-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+    .result code{display:block;overflow-wrap:anywhere;color:#9de7f4;margin:12px 0;font-size:.88rem}
+    .status{font-size:.84rem;font-weight:800}.status.good{color:var(--green)}.status.bad{color:var(--red)}.status.neutral{color:var(--amber)}
+    .notice{font-size:.84rem;color:var(--muted);margin-top:15px}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .list{padding-left:20px;color:var(--muted)}.list li{margin:7px 0}
+    .algorithm{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+    .tag{font: .78rem ui-monospace,SFMono-Regular,Consolas,monospace;padding:6px 9px;border-radius:8px;background:#17263c;border:1px solid #2a405b;color:#c9d9ed}
+    .cta{padding:34px;border-radius:26px;border:1px solid #2a5268;background:radial-gradient(circle at 90% 0%,rgba(71,194,213,.18),transparent 40%),linear-gradient(120deg,#12243a,#0c1728);display:flex;justify-content:space-between;align-items:center;gap:24px}
+    footer{border-top:1px solid rgba(105,139,183,.16);padding:30px 0 45px;color:var(--muted);font-size:.88rem}
+    .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:850px){.hero{grid-template-columns:1fr;padding-top:65px}.hero-card{max-width:620px}.grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:620px){.wrap{width:min(100% - 28px,1160px)}.nav{height:68px}.navlinks a{display:none}.hero{padding:55px 0 40px}.grid,.split{grid-template-columns:1fr}.controls{grid-template-columns:1fr}.cta{align-items:flex-start;flex-direction:column}.section{padding:48px 0}.brand{font-size:1rem}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
-  <header>
-    <div class="container nav">
-      <a class="brand" href="#top">
-        <span class="brand-mark">HS</span>
-        <span>HashSignCheck</span>
-      </a>
-      <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#source-first">Source Audit</a>
-        <a href="#local-hasher">Local Hasher</a>
-        <a href="#provenance">Provenance</a>
-        <a href="#verification">SHA-256 Check</a>
-        <a href="#security">Binary Risk</a>
-        <a href="#faq">FAQ</a>
-      </nav>
-      <div class="mini-actions">
-        <button class="btn btn-sm" id="themeToggle" type="button">Theme</button>
-        <a class="btn btn-sm btn-primary" href="https://github.com/sleep-zzz0/HashSignCheck" target="_blank" rel="noopener noreferrer">Source Repo</a>
+<header class="topbar">
+  <div class="wrap nav">
+    <a class="brand" href="#" aria-label="HashSignCheck home"><span class="logo">⌁</span><span>HashSignCheck</span></a>
+    <nav class="navlinks" aria-label="Main navigation">
+      <a href="#features" data-i18n="navFeatures">Features</a>
+      <a href="#try" data-i18n="navTry">Try online</a>
+      <a href="#about" data-i18n="navAbout">About</a>
+      <select class="lang" id="language" aria-label="Choose language">
+        <option value="en">🇺🇸 English</option><option value="vi">🇻🇳 Tiếng Việt</option>
+        <option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option>
+        <option value="de">🇩🇪 Deutsch</option><option value="ja">🇯🇵 日本語</option>
+        <option value="zh">🇨🇳 简体中文</option>
+      </select>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <div>
+      <span class="eyebrow" data-i18n="eyebrow">🔐 Windows security utility · v1.0.0</span>
+      <h1><span data-i18n="heroLine1">Verify.</span><br><span class="gradient" data-i18n="heroLine2">Inspect. Trust.</span></h1>
+      <p class="lead" data-i18n="heroLead">A modern desktop utility for file hash verification and Windows digital signature inspection. Check file integrity with a clean, multilingual experience.</p>
+      <div class="actions">
+        <a class="button primary" href="#try"><span>⚡</span><span data-i18n="tryButton">Try hashing in your browser</span></a>
+        <a class="button secondary" href="https://github.com/sleep-zzz0/HashSignCheck/releases"><span>⬇</span><span data-i18n="downloadButton">Download for Windows</span></a>
+      </div>
+      <p class="micro" data-i18n="heroNote">No upload. No account. Browser demo processes your selected file locally.</p>
+    </div>
+    <div class="hero-card" aria-label="Illustrative file verification preview">
+      <div class="window-head"><span>HASHSIGNCHECK / FILE INSPECTOR</span><span class="dots"><i></i><i></i><i></i></span></div>
+      <div class="fake-file"><div class="fileicon">📄</div><div class="filemeta"><strong>important-file.exe</strong><small>Windows application · Local file</small></div><span class="verified">● VERIFIED*</span></div>
+      <div class="hashline"><small>SHA-256 · EXAMPLE DISPLAY</small><code>8f14e45fceea167a5a36dedd4bea2543...</code></div>
+      <p class="micro" style="margin:14px 2px 0" data-i18n="previewNote">*Illustrative interface preview — not a real verification result.</p>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head"><h2 data-i18n="featuresTitle">Everything you need to inspect file integrity.</h2><p class="sub" data-i18n="featuresLead">HashSignCheck brings practical verification tools together in one Windows desktop application.</p></div>
+      <div class="grid">
+        <article class="card"><div class="ico">🧮</div><h3 data-i18n="featureHashTitle">Cryptographic hashes</h3><p data-i18n="featureHashText">Calculate file digests with a range of popular hash algorithms and compare results with a trusted checksum.</p></article>
+        <article class="card"><div class="ico">🛡️</div><h3 data-i18n="featureSigTitle">Digital signatures</h3><p data-i18n="featureSigText">Inspect Windows Authenticode signature and certificate information to help identify the publisher.</p></article>
+        <article class="card"><div class="ico">📊</div><h3 data-i18n="featureReportTitle">Exportable reports</h3><p data-i18n="featureReportText">Keep useful verification details in structured JSON reports for later reference.</p></article>
+        <article class="card"><div class="ico">🌐</div><h3 data-i18n="featureLangTitle">Multiple languages</h3><p data-i18n="featureLangText">Switch between seven interface languages, including English and Vietnamese.</p></article>
+        <article class="card"><div class="ico">🎨</div><h3 data-i18n="featureUiTitle">Modern desktop UI</h3><p data-i18n="featureUiText">A focused dark interface designed to make file inspection straightforward and comfortable.</p></article>
+        <article class="card"><div class="ico">🔒</div><h3 data-i18n="featureLocalTitle">Local-first workflow</h3><p data-i18n="featureLocalText">Hash calculations can be performed locally without uploading the selected file to a website.</p></article>
       </div>
     </div>
-  </header>
+  </section>
 
-  <main id="top">
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <div class="eyebrow">Source-First Portal · v2.0.2 · Zero Tracking</div>
-          <h1>Audit the source first; verify binaries only if needed.</h1>
-          <p class="lead">
-            <strong>HashSignCheck</strong> is an open-source Python utility for computing file digests, inspecting
-            Windows Authenticode signatures, managing per-user (<code>HKCU</code>) Explorer context entries, and
-            opening hash-only VirusTotal lookups. This static site provides source-first instructions and a
-            DevTools-auditable local Web Crypto hasher.
-          </p>
-
-          <div class="cta-row">
-            <a class="btn btn-primary" href="https://github.com/sleep-zzz0/HashSignCheck/blob/main/app.py" target="_blank" rel="noopener noreferrer">
-              Inspect app.py on GitHub
-            </a>
-            <a class="btn btn-soft" href="#local-hasher">
-              Local Digest Calculator
-            </a>
-            <a class="btn" href="https://github.com/sleep-zzz0/HashSignCheck/actions" target="_blank" rel="noopener noreferrer">
-              GitHub Actions CI
-            </a>
-            <button class="btn" type="button" id="openSourceModal">Build / Run Steps</button>
-          </div>
-
-          <div class="mini-actions">
-            <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/releases/tag/v2.0.2" target="_blank" rel="noopener noreferrer">
-              v2.0.2 Release Tag
-            </a>
-            <a class="btn btn-sm" href="https://www.virustotal.com/gui/file/5732d7743e9476ebef1320224a7423b229e7eac364d41d2f6848e48695be7f9f/detection" target="_blank" rel="noopener noreferrer">
-              VT Reference (4/69)
-            </a>
-            <button class="btn btn-sm" type="button" data-copy="5732d7743e9476ebef1320224a7423b229e7eac364d41d2f6848e48695be7f9f" data-label="v2.0.2 SHA-256">
-              Copy Reference SHA-256
-            </button>
-          </div>
+  <section class="section" id="try">
+    <div class="wrap">
+      <div class="section-head"><h2 data-i18n="demoTitle">🧪 Try it now — right in your browser.</h2><p class="sub" data-i18n="demoLead">Choose a file, calculate its hash, and optionally compare it with a checksum. Your file stays on your device.</p></div>
+      <div class="demo">
+        <div class="demo-top"><div><strong data-i18n="demoPanelTitle">Browser hash checker</strong><div class="micro" data-i18n="demoPanelSub">Powered by the browser's Web Crypto API</div></div><span class="local-pill" data-i18n="localBadge">● LOCAL PROCESSING</span></div>
+        <div class="drop" id="drop">
+          <div class="big">📁</div><strong data-i18n="dropTitle">Drop a file here</strong><p data-i18n="dropSub">or choose a file from your device</p>
+          <input class="sr-only" id="file" type="file">
+          <button class="secondary" id="choose" type="button" data-i18n="chooseFile">Choose file</button>
+          <div class="micro" id="fileName" style="margin-top:12px" data-i18n="noFile">No file selected</div>
         </div>
-
-        <aside class="card" aria-label="Security posture summary">
-          <h3>Honest Security Posture</h3>
-          <ul class="status-list">
-            <li><span class="label">Primary Distribution</span><span class="pill pill-ok">Source (app.py)</span></li>
-            <li><span class="label">Authenticode Signing</span><span class="pill pill-danger">Unsigned (No EV/OV)</span></li>
-            <li><span class="label">VT Snapshot (v2.0.2)</span><span class="pill pill-warn">4/69 Heuristic</span></li>
-            <li><span class="label">Site Telemetry</span><span class="pill pill-ok">None (Static HTML/JS)</span></li>
-            <li><span class="label">Source Account</span><a href="https://github.com/sleep-zzz0/HashSignCheck" target="_blank" rel="noopener noreferrer"><code>sleep-zzz0</code></a></li>
-            <li><span class="label">Portal Account</span><a href="https://github.com/hashsigncheck/hashsigncheck.github.io" target="_blank" rel="noopener noreferrer"><code>hashsigncheck</code></a></li>
-          </ul>
-          <div class="mini-actions">
-            <a class="btn btn-sm btn-soft" href="#provenance">Account Note</a>
-            <a class="btn btn-sm btn-warn" href="#security">Why 4/69 Happens</a>
-          </div>
-        </aside>
+        <div class="controls">
+          <div class="field"><label for="algorithm" data-i18n="algorithmLabel">Hash algorithm</label><select id="algorithm"><option>SHA-256</option><option>SHA-1</option><option>SHA-384</option><option>SHA-512</option></select></div>
+          <div class="field"><label for="expected" data-i18n="expectedLabel">Expected hash (optional)</label><input id="expected" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a checksum to compare"></div>
+          <button class="primary" id="calculate" type="button" disabled><span>⚡</span><span data-i18n="calculate">Calculate hash</span></button>
+        </div>
+        <div class="result" id="result" aria-live="polite">
+          <div class="result-head"><strong data-i18n="resultTitle">Calculation result</strong><span class="status neutral" id="match"></span></div>
+          <code id="digest"></code>
+          <div class="result-head"><span class="micro" id="details"></span><button class="quiet" id="copy" type="button" data-i18n="copy">Copy hash</button></div>
+        </div>
+        <p class="notice" data-i18n="demoLimit">Browser demo supports SHA-1, SHA-256, SHA-384 and SHA-512 through Web Crypto. The Windows app may support additional algorithms and Authenticode inspection. SHA-1 is considered weak for security-sensitive uses.</p>
       </div>
-    </section>
-
-    <section id="source-first">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Recommended: Run or Build from Source</h2>
-            <p>Avoids unsigned PyInstaller packer heuristics and lets you inspect every line beforehand.</p>
-          </div>
-        </div>
-
-        <div class="grid-3">
-          <div class="card">
-            <h3>1. Inspect Source</h3>
-            <p class="label">Review <code>app.py</code>, CLI flags, registry writes (<code>HKCU</code>), and PowerShell invocation.</p>
-            <div class="mini-actions">
-              <a class="btn btn-sm btn-primary" href="https://github.com/sleep-zzz0/HashSignCheck/blob/main/app.py" target="_blank" rel="noopener noreferrer">Open app.py</a>
-              <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/blob/main/README.md" target="_blank" rel="noopener noreferrer">README</a>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>2. Execute Directly</h3>
-            <p class="label">Run with Python 3.10+ in a local environment without packing into a single executable.</p>
-            <div class="mini-actions">
-              <button class="btn btn-sm btn-soft" type="button" data-copy="git clone https://github.com/sleep-zzz0/HashSignCheck.git && cd HashSignCheck && python app.py" data-label="Clone & run command">Copy Command</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>3. Optional Prebuilt EXE</h3>
-            <p class="label">Only use the unsigned <code>v2.0.2</code> binary if you accept heuristic AV alerts and verify SHA-256.</p>
-            <div class="mini-actions">
-              <a class="btn btn-sm btn-warn" href="https://github.com/sleep-zzz0/HashSignCheck/releases/tag/v2.0.2" target="_blank" rel="noopener noreferrer">Release v2.0.2</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="local-hasher">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Local Digest & Magic-Bytes Calculator (Auditable in DevTools)</h2>
-            <p>Uses <code>crypto.subtle.digest</code> in memory. Inspect the inline script or DevTools Network tab to verify no file bytes are sent.</p>
-          </div>
-          <span class="pill pill-ok">Client-Side WebCrypto</span>
-        </div>
-
-        <div class="card">
-          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Select or drop a file to compute local digests">
-            <div style="font-size:1.05rem;font-weight:700;margin-bottom:4px;">Drop a file or click to select (local digest only)</div>
-            <div class="label" style="font-size:0.88rem;">Computes SHA-1, SHA-256, SHA-512 + identifies magic bytes (MZ/PE, ZIP, ELF, PDF). Does NOT validate signatures.</div>
-            <input type="file" id="fileInput" hidden />
-          </div>
-
-          <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-            <input class="input" id="expectedHashInput" type="text" placeholder="Optional: Paste expected hex digest to compare..." style="flex:1;min-width:240px;" />
-            <button class="btn btn-soft btn-sm" type="button" id="fillRefBtn">Load v2.0.2 Ref SHA-256</button>
-            <button class="btn btn-sm" type="button" id="clearCheckerBtn">Clear</button>
-          </div>
-
-          <div id="checkerStatus" style="margin-top:12px;font-size:0.9rem;" class="label"></div>
-
-          <div class="result-grid" id="checkerResults" style="display:none;">
-            <div class="result-row">
-              <span class="meta">FILE</span>
-              <code id="resFile">-</code>
-              <span id="resMatch" class="pill" style="display:none;"></span>
-            </div>
-            <div class="result-row">
-              <span class="meta">SHA-256</span>
-              <code id="resSha256">-</code>
-              <button class="btn btn-sm" type="button" id="copyResSha256">Copy</button>
-              <a class="btn btn-sm btn-soft" id="vtResLink" href="#" target="_blank" rel="noopener noreferrer">VT Lookup</a>
-            </div>
-            <div class="result-row">
-              <span class="meta">SHA-1</span>
-              <code id="resSha1">-</code>
-              <button class="btn btn-sm" type="button" id="copyResSha1">Copy</button>
-            </div>
-            <div class="result-row">
-              <span class="meta">SHA-512</span>
-              <code id="resSha512">-</code>
-              <button class="btn btn-sm" type="button" id="copyResSha512">Copy</button>
-            </div>
-            <div class="result-row">
-              <span class="meta">MAGIC</span>
-              <code id="resHeader">-</code>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="provenance">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Account Separation & Build Provenance</h2>
-            <p>Explicit disclosure of what GitHub Pages can and cannot prove.</p>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="callout callout-info">
-            <strong>Cross-Account Disclosure:</strong> The portal is hosted under <code>hashsigncheck.github.io</code>
-            (<code>hashsigncheck/hashsigncheck.github.io</code>), while the source code and releases live under
-            <code>sleep-zzz0/HashSignCheck</code>. GitHub Pages hosting does <strong>not</strong> cryptographically link
-            two separate GitHub accounts. Confirm reciprocal links in <code>sleep-zzz0/HashSignCheck</code> and inspect
-            the GitHub Actions build log before trusting any artifact.
-          </div>
-
-          <ul class="status-list" style="margin-bottom:0;">
-            <li><span class="label">Source Repository</span><a href="https://github.com/sleep-zzz0/HashSignCheck" target="_blank" rel="noopener noreferrer">github.com/sleep-zzz0/HashSignCheck</a></li>
-            <li><span class="label">Portal Repository</span><a href="https://github.com/hashsigncheck/hashsigncheck.github.io" target="_blank" rel="noopener noreferrer">github.com/hashsigncheck/hashsigncheck.github.io</a></li>
-            <li><span class="label">CI / Build Logs</span><a href="https://github.com/sleep-zzz0/HashSignCheck/actions" target="_blank" rel="noopener noreferrer">github.com/sleep-zzz0/HashSignCheck/actions</a></li>
-            <li><span class="label">License</span><a href="https://github.com/sleep-zzz0/HashSignCheck/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Repository LICENSE</a></li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section id="verification">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Reference SHA-256 & Local Verification Commands</h2>
-            <p>Integrity check only — a matching digest does not establish publisher identity.</p>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="hash-box" style="margin-bottom:14px;">
-            <div>
-              <div class="label" style="font-size:0.8rem;">v2.0.2 Reference SHA-256 (checked 2026-12-20)</div>
-              <code class="hash-val" id="refHash">5732d7743e9476ebef1320224a7423b229e7eac364d41d2f6848e48695be7f9f</code>
-            </div>
-            <div class="mini-actions">
-              <button class="btn btn-sm btn-primary" type="button" data-copy="5732d7743e9476ebef1320224a7423b229e7eac364d41d2f6848e48695be7f9f" data-label="v2.0.2 SHA-256">Copy Hash</button>
-              <a class="btn btn-sm" href="https://www.virustotal.com/gui/file/5732d7743e9476ebef1320224a7423b229e7eac364d41d2f6848e48695be7f9f/detection" target="_blank" rel="noopener noreferrer">VT Report</a>
-            </div>
-          </div>
-
-          <div class="tabs" role="tablist">
-            <button class="tab-btn active" type="button" data-tab="ps">PowerShell</button>
-            <button class="tab-btn" type="button" data-tab="cmd">CMD</button>
-            <button class="tab-btn" type="button" data-tab="linux">Linux / macOS</button>
-          </div>
-
-          <div class="tab-panel active" id="tab-ps">
-            <div class="code-wrap">
-              <button class="btn btn-sm code-copy" type="button" data-copy-target="code-ps">Copy</button>
-              <pre id="code-ps">$file = ".\HashSignCheck.exe"
-$actual = (Get-FileHash -Path $file -Algorithm SHA256).Hash
-$sig = Get-AuthenticodeSignature -FilePath $file
-[PSCustomObject]@{
-  SHA256       = $actual
-  SignerStatus = $sig.Status
-  Subject      = $sig.SignerCertificate.Subject
-}</pre>
-            </div>
-          </div>
-
-          <div class="tab-panel" id="tab-cmd">
-            <div class="code-wrap">
-              <button class="btn btn-sm code-copy" type="button" data-copy-target="code-cmd">Copy</button>
-              <pre id="code-cmd">certutil -hashfile HashSignCheck.exe SHA256</pre>
-            </div>
-          </div>
-
-          <div class="tab-panel" id="tab-linux">
-            <div class="code-wrap">
-              <button class="btn btn-sm code-copy" type="button" data-copy-target="code-linux">Copy</button>
-              <pre id="code-linux">sha256sum HashSignCheck.exe
-# macOS:
-shasum -a 256 HashSignCheck.exe</pre>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="security">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Binary Risk & Heuristic Detection Context</h2>
-            <p>Why unsigned PyInstaller builds trigger warnings and how to reduce risk.</p>
-          </div>
-        </div>
-
-        <div class="callout">
-          <strong>Unsigned Binary Caveat:</strong> <code>HashSignCheck.exe</code> v2.0.2 lacks an Authenticode
-          certificate and has <strong>4/69</strong> detections on VirusTotal (Arctic Wolf, DeepInstinct, SecureAge,
-          SentinelOne Static ML). Heuristic explanations do not prove safety; audit <code>app.py</code> and run from
-          source if you require stronger assurance.
-        </div>
-
-        <div class="card" style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Option</th>
-                <th>Risk Profile</th>
-                <th>Verification Basis</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Run <code>app.py</code> from Source</strong></td>
-                <td><span class="pill pill-ok">Lowest</span></td>
-                <td>Direct source inspection + local Python runtime</td>
-              </tr>
-              <tr>
-                <td><strong>Local WebCrypto Hasher</strong></td>
-                <td><span class="pill pill-ok">No Binary</span></td>
-                <td>Browser sandbox digest check (no signature validation)</td>
-              </tr>
-              <tr>
-                <td><strong>Unsigned <code>.exe</code> (v2.0.2)</strong></td>
-                <td><span class="pill pill-warn">4/69 VT</span></td>
-                <td>Hash match only; no publisher identity proof</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-
-    <section id="checklist">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Repo-Side Steps to Lower AI Risk Further</h2>
-            <p>HTML alone stops around 5/10; these two repository changes address the remaining external signals.</p>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="card">
-            <h3>1. Reciprocal Link in Source Repo</h3>
-            <p class="label">Add <code>https://hashsigncheck.github.io/</code> to the <strong>Website</strong> field and top of <code>README.md</code> in <code>sleep-zzz0/HashSignCheck</code>.</p>
-            <button class="btn btn-sm btn-soft" type="button" data-copy="Portal: https://hashsigncheck.github.io/" data-label="README backlink">Copy README Line</button>
-          </div>
-          <div class="card">
-            <h3>2. Attach SHA256SUMS.txt to v2.0.2</h3>
-            <p class="label">Publish a checksum manifest alongside the release asset and link the GitHub Actions workflow run.</p>
-            <button class="btn btn-sm" type="button" data-copy="5732d7743e9476ebef1320224a7423b229e7eac364d41d2f6848e48695be7f9f  HashSignCheck.exe" data-label="SHA256SUMS line">Copy Manifest Line</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="faq">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>FAQ</h2>
-          </div>
-        </div>
-        <details>
-          <summary>Can this page lower antivirus or AI risk scores to zero?</summary>
-          <p>No. A static HTML page cannot replace Authenticode code signing, reciprocal repo links, or source auditing.</p>
-        </details>
-        <details>
-          <summary>Does magic-byte detection verify a file is safe?</summary>
-          <p>No. Checking <code>MZ</code>, <code>PK</code>, <code>ELF</code>, or <code>%PDF</code> only identifies container format.</p>
-        </details>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container footer-grid">
-      <div><strong>HashSignCheck v2.0.2</strong> · Static source-first portal</div>
-      <div class="mini-actions">
-        <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck" target="_blank" rel="noopener noreferrer">Source Repo</a>
-        <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/releases/tag/v2.0.2" target="_blank" rel="noopener noreferrer">v2.0.2 Release</a>
-        <a class="btn btn-sm" href="https://github.com/sleep-zzz0/HashSignCheck/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
-        <button class="btn btn-sm" type="button" id="topBtn">Top</button>
+      <div class="algorithm" aria-label="Algorithms supported by the desktop application">
+        <span class="tag">MD5</span><span class="tag">SHA-1</span><span class="tag">SHA-224</span><span class="tag">SHA-256</span><span class="tag">SHA-384</span><span class="tag">SHA-512</span><span class="tag">SHA3-256</span><span class="tag">SHA3-512</span><span class="tag">BLAKE2b</span><span class="tag">BLAKE2s</span>
       </div>
     </div>
-  </footer>
+  </section>
 
-  <dialog id="sourceModal" aria-labelledby="sourceModalTitle">
-    <div class="modal-head">
-      <h3 id="sourceModalTitle" style="margin:0;">Run from Source</h3>
-      <button class="btn btn-sm" type="button" id="closeSourceModal">Close</button>
+  <section class="section" id="about">
+    <div class="wrap split">
+      <article class="card"><h2 data-i18n="desktopTitle">🖥️ Built for Windows.</h2><p class="sub" data-i18n="desktopText">The full HashSignCheck desktop application is designed for Windows 10 and Windows 11. Use it for the complete set of file hashing and digital signature inspection features.</p><ul class="list"><li data-i18n="desktopPoint1">Windows desktop application</li><li data-i18n="desktopPoint2">Multiple hash algorithms</li><li data-i18n="desktopPoint3">Authenticode signature inspection</li><li data-i18n="desktopPoint4">JSON report export</li></ul><a class="button secondary" href="https://github.com/sleep-zzz0/HashSignCheck/releases" data-i18n="getApp">Get the desktop app ↗</a></article>
+      <article class="card"><h2 data-i18n="trustTitle">⚠️ Understand the result.</h2><p class="sub" data-i18n="trustText">A matching hash only tells you that the file matches the checksum you supplied. It does not prove that the file is harmless or trustworthy. A valid digital signature identifies a signing publisher and verifies signed content, but it is not a malware verdict.</p><p class="sub" style="margin-top:14px" data-i18n="privacyText">The online demo uses local browser cryptography. The selected file is read in your browser and is not sent to HashSignCheck servers.</p></article>
     </div>
-    <div class="code-wrap" style="margin-bottom:14px;">
-      <button class="btn btn-sm code-copy" type="button" data-copy-target="modal-code">Copy</button>
-      <pre id="modal-code">git clone https://github.com/sleep-zzz0/HashSignCheck.git
-cd HashSignCheck
-python app.py</pre>
-    </div>
-    <a class="btn btn-sm btn-primary" href="https://github.com/sleep-zzz0/HashSignCheck/blob/main/app.py" target="_blank" rel="noopener noreferrer">Inspect app.py</a>
-  </dialog>
+  </section>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <section class="section">
+    <div class="wrap cta"><div><h2 data-i18n="ctaTitle">Ready to verify with confidence?</h2><p class="sub" data-i18n="ctaText">Explore the source code, download the Windows build, or help improve HashSignCheck.</p></div><div class="actions" style="margin:0"><a class="button primary" href="https://github.com/sleep-zzz0/HashSignCheck/releases" data-i18n="ctaDownload">⬇ Releases</a><a class="button secondary" href="https://github.com/sleep-zzz0/HashSignCheck" data-i18n="ctaGithub">★ GitHub</a></div></div>
+  </section>
+</main>
 
-  <script>
-    (function () {
-      const REF_SHA256 = "5732d7743e9476ebef1320224a7423b229e7eac364d41d2f6848e48695be7f9f";
-      const root = document.documentElement;
-      const toast = document.getElementById("toast");
-      let toastTimer = null;
+<footer><div class="wrap foot"><div><strong style="color:var(--text)">🔐 HashSignCheck</strong><br><span data-i18n="footerTag">Verify. Inspect. Trust.</span></div><div><a href="https://github.com/sleep-zzz0/HashSignCheck">GitHub</a> · <a href="https://github.com/sleep-zzz0/HashSignCheck/releases" data-i18n="footerReleases">Releases</a> · <a href="https://github.com/sleep-zzz0/HashSignCheck/blob/main/LICENSE">License</a></div><div>© 2026 HashSignCheck · v1.0.0</div></div></footer>
 
-      function showToast(msg) {
-        toast.textContent = msg;
-        toast.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
-      }
-
-      async function copyText(text, label) {
-        try {
-          await navigator.clipboard.writeText(text);
-          showToast("Copied: " + (label || "value"));
-        } catch {
-          const ta = document.createElement("textarea");
-          ta.value = text;
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          document.body.removeChild(ta);
-          showToast("Copied: " + (label || "value"));
-        }
-      }
-
-      const savedTheme = localStorage.getItem("hsc_theme");
-      if (savedTheme === "light" || savedTheme === "dark") root.setAttribute("data-theme", savedTheme);
-      document.getElementById("themeToggle").addEventListener("click", () => {
-        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        root.setAttribute("data-theme", next);
-        localStorage.setItem("hsc_theme", next);
-        showToast("Theme: " + next);
-      });
-
-      document.querySelectorAll("[data-copy]").forEach((btn) => {
-        btn.addEventListener("click", () => copyText(btn.getAttribute("data-copy"), btn.getAttribute("data-label")));
-      });
-      document.querySelectorAll("[data-copy-target]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const el = document.getElementById(btn.getAttribute("data-copy-target"));
-          if (el) copyText(el.textContent.trim(), "snippet");
-        });
-      });
-
-      const tabBtns = document.querySelectorAll(".tab-btn");
-      const tabPanels = document.querySelectorAll(".tab-panel");
-      tabBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const target = btn.getAttribute("data-tab");
-          tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
-          tabPanels.forEach((p) => p.classList.toggle("active", p.id === "tab-" + target));
-        });
-      });
-
-      const modal = document.getElementById("sourceModal");
-      document.getElementById("openSourceModal").addEventListener("click", () => modal.showModal());
-      document.getElementById("closeSourceModal").addEventListener("click", () => modal.close());
-      modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
-      document.getElementById("topBtn").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-
-      const dropzone = document.getElementById("dropzone");
-      const fileInput = document.getElementById("fileInput");
-      const expectedInput = document.getElementById("expectedHashInput");
-      const statusEl = document.getElementById("checkerStatus");
-      const resultsEl = document.getElementById("checkerResults");
-      const resMatch = document.getElementById("resMatch");
-      let lastHashes = { sha1: "", sha256: "", sha512: "" };
-
-      const toHex = (buf) => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-      const formatBytes = (n) => {
-        if (n < 1024) return n + " B";
-        const u = ["KB", "MB", "GB"];
-        let v = n / 1024, i = 0;
-        while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
-        return v.toFixed(2) + " " + u[i];
-      };
-
-      function compareExpected() {
-        const exp = expectedInput.value.replace(/[^0-9a-fA-F]/g, "").toLowerCase();
-        if (!exp || !lastHashes.sha256) { resMatch.style.display = "none"; return; }
-        const matched = Object.entries(lastHashes).filter(([, v]) => v === exp).map(([k]) => k.toUpperCase());
-        resMatch.style.display = "inline-block";
-        if (matched.length) {
-          resMatch.className = "pill pill-ok";
-          resMatch.textContent = "MATCH (" + matched.join(", ") + ")";
-        } else {
-          resMatch.className = "pill pill-danger";
-          resMatch.textContent = "MISMATCH";
-        }
-      }
-
-      async function hashFile(file) {
-        if (!file) return;
-        statusEl.textContent = "Hashing locally...";
-        resultsEl.style.display = "none";
-        try {
-          const buf = await file.arrayBuffer();
-          const [s1, s256, s512] = await Promise.all([
-            crypto.subtle.digest("SHA-1", buf),
-            crypto.subtle.digest("SHA-256", buf),
-            crypto.subtle.digest("SHA-512", buf)
-          ]);
-          lastHashes = { sha1: toHex(s1), sha256: toHex(s256), sha512: toHex(s512) };
-          const b = new Uint8Array(buf);
-          let hdr = "Binary / Unknown";
-          if (b.length >= 2 && b[0] === 0x4D && b[1] === 0x5A) hdr = "MZ (PE container — signature not checked)";
-          else if (b.length >= 4 && b[0] === 0x50 && b[1] === 0x4B) hdr = "ZIP / Archive container";
-          else if (b.length >= 4 && b[0] === 0x7F && b[1] === 0x45 && b[2] === 0x4C && b[3] === 0x46) hdr = "ELF container";
-          else if (b.length >= 4 && b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46) hdr = "PDF container";
-
-          document.getElementById("resFile").textContent = file.name + " (" + formatBytes(file.size) + ")";
-          document.getElementById("resSha256").textContent = lastHashes.sha256;
-          document.getElementById("resSha1").textContent = lastHashes.sha1;
-          document.getElementById("resSha512").textContent = lastHashes.sha512;
-          document.getElementById("resHeader").textContent = hdr;
-          document.getElementById("vtResLink").href = "https://www.virustotal.com/gui/file/" + lastHashes.sha256;
-          resultsEl.style.display = "grid";
-          statusEl.textContent = "Computed in browser memory.";
-          compareExpected();
-        } catch (err) {
-          statusEl.textContent = "Error: " + err.message;
-        }
-      }
-
-      dropzone.addEventListener("click", () => fileInput.click());
-      dropzone.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") fileInput.click(); });
-      fileInput.addEventListener("change", () => hashFile(fileInput.files[0]));
-      dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
-      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
-      dropzone.addEventListener("drop", (e) => { e.preventDefault(); dropzone.classList.remove("dragover"); if (e.dataTransfer.files.length) hashFile(e.dataTransfer.files[0]); });
-      expectedInput.addEventListener("input", compareExpected);
-      document.getElementById("fillRefBtn").addEventListener("click", () => { expectedInput.value = REF_SHA256; compareExpected(); showToast("Loaded v2.0.2 SHA-256"); });
-      document.getElementById("clearCheckerBtn").addEventListener("click", () => { fileInput.value = ""; expectedInput.value = ""; lastHashes = { sha1: "", sha256: "", sha512: "" }; resultsEl.style.display = "none"; statusEl.textContent = ""; });
-      document.getElementById("copyResSha256").addEventListener("click", () => copyText(lastHashes.sha256, "SHA-256"));
-      document.getElementById("copyResSha1").addEventListener("click", () => copyText(lastHashes.sha1, "SHA-1"));
-      document.getElementById("copyResSha512").addEventListener("click", () => copyText(lastHashes.sha512, "SHA-512"));
-    })();
-  </script>
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const translations = {
+    en:{navFeatures:"Features",navTry:"Try online",navAbout:"About",eyebrow:"🔐 Windows security utility · v1.0.0",heroLine1:"Verify.",heroLine2:"Inspect. Trust.",heroLead:"A modern desktop utility for file hash verification and Windows digital signature inspection. Check file integrity with a clean, multilingual experience.",tryButton:"Try hashing in your browser",downloadButton:"Download for Windows",heroNote:"No upload. No account. Browser demo processes your selected file locally.",previewNote:"*Illustrative interface preview — not a real verification result.",featuresTitle:"Everything you need to inspect file integrity.",featuresLead:"HashSignCheck brings practical verification tools together in one Windows desktop application.",featureHashTitle:"Cryptographic hashes",featureHashText:"Calculate file digests with a range of popular hash algorithms and compare results with a trusted checksum.",featureSigTitle:"Digital signatures",featureSigText:"Inspect Windows Authenticode signature and certificate information to help identify the publisher.",featureReportTitle:"Exportable reports",featureReportText:"Keep useful verification details in structured JSON reports for later reference.",featureLangTitle:"Multiple languages",featureLangText:"Switch between seven interface languages, including English and Vietnamese.",featureUiTitle:"Modern desktop UI",featureUiText:"A focused dark interface designed to make file inspection straightforward and comfortable.",featureLocalTitle:"Local-first workflow",featureLocalText:"Hash calculations can be performed locally without uploading the selected file to a website.",demoTitle:"🧪 Try it now — right in your browser.",demoLead:"Choose a file, calculate its hash, and optionally compare it with a checksum. Your file stays on your device.",demoPanelTitle:"Browser hash checker",demoPanelSub:"Powered by the browser's Web Crypto API",localBadge:"● LOCAL PROCESSING",dropTitle:"Drop a file here",dropSub:"or choose a file from your device",chooseFile:"Choose file",noFile:"No file selected",algorithmLabel:"Hash algorithm",expectedLabel:"Expected hash (optional)",calculate:"Calculate hash",resultTitle:"Calculation result",copy:"Copy hash",demoLimit:"Browser demo supports SHA-1, SHA-256, SHA-384 and SHA-512 through Web Crypto. The Windows app may support additional algorithms and Authenticode inspection. SHA-1 is considered weak for security-sensitive uses.",desktopTitle:"🖥️ Built for Windows.",desktopText:"The full HashSignCheck desktop application is designed for Windows 10 and Windows 11. Use it for the complete set of file hashing and digital signature inspection features.",desktopPoint1:"Windows desktop application",desktopPoint2:"Multiple hash algorithms",desktopPoint3:"Authenticode signature inspection",desktopPoint4:"JSON report export",getApp:"Get the desktop app ↗",trustTitle:"⚠️ Understand the result.",trustText:"A matching hash only tells you that the file matches the checksum you supplied. It does not prove that the file is harmless or trustworthy. A valid digital signature identifies a signing publisher and verifies signed content, but it is not a malware verdict.",privacyText:"The online demo uses local browser cryptography. The selected file is read in your browser and is not sent to HashSignCheck servers.",ctaTitle:"Ready to verify with confidence?",ctaText:"Explore the source code, download the Windows build, or help improve HashSignCheck.",ctaDownload:"⬇ Releases",ctaGithub:"★ GitHub",footerTag:"Verify. Inspect. Trust.",footerReleases:"Releases",paste:"Paste a checksum to compare",noCrypto:"This browser does not support the Web Crypto API in this context. Open the site over HTTPS in a modern browser.",chooseFirst:"Please choose a file first.",calculating:"Calculating…",done:"Hash calculated successfully.",matchYes:"✓ Hash matches",matchNo:"✕ Hash does not match",matchNone:"No expected hash supplied",copied:"Copied!",copyFail:"Could not copy automatically.",fileInfo:"{name} · {size}",error:"Could not calculate this file hash.",readError:"Unable to read the selected file."},
+    vi:{navFeatures:"Tính năng",navTry:"Dùng thử",navAbout:"Giới thiệu",eyebrow:"🔐 Công cụ bảo mật Windows · v1.0.0",heroLine1:"Xác minh.",heroLine2:"Kiểm tra. Tin cậy.",heroLead:"Ứng dụng desktop hiện đại để kiểm tra mã băm tệp và chữ ký số Windows. Kiểm tra tính toàn vẹn của tệp với giao diện đa ngôn ngữ.",tryButton:"Thử tính hash trên trình duyệt",downloadButton:"Tải cho Windows",heroNote:"Không tải tệp lên. Không cần tài khoản. Bản demo xử lý tệp ngay trên thiết bị.",previewNote:"*Hình minh họa giao diện — không phải kết quả kiểm tra thật.",featuresTitle:"Mọi công cụ cần thiết để kiểm tra tính toàn vẹn tệp.",featuresLead:"HashSignCheck tập hợp các công cụ xác minh thiết thực trong một ứng dụng Windows.",featureHashTitle:"Mã băm mật mã",featureHashText:"Tính mã băm bằng nhiều thuật toán phổ biến và so sánh kết quả với checksum đáng tin cậy.",featureSigTitle:"Chữ ký số",featureSigText:"Kiểm tra chữ ký Windows Authenticode và thông tin chứng chỉ để nhận diện nhà phát hành.",featureReportTitle:"Xuất báo cáo",featureReportText:"Lưu thông tin xác minh dưới dạng báo cáo JSON có cấu trúc.",featureLangTitle:"Nhiều ngôn ngữ",featureLangText:"Chuyển đổi giữa bảy ngôn ngữ giao diện, bao gồm tiếng Anh và tiếng Việt.",featureUiTitle:"Giao diện desktop hiện đại",featureUiText:"Giao diện tối gọn gàng, giúp việc kiểm tra tệp dễ dàng và thoải mái.",featureLocalTitle:"Ưu tiên xử lý cục bộ",featureLocalText:"Có thể tính mã băm ngay trên máy mà không tải tệp lên website.",demoTitle:"🧪 Dùng thử ngay trên trình duyệt.",demoLead:"Chọn tệp, tính mã băm và tùy chọn so sánh với checksum. Tệp luôn nằm trên thiết bị của bạn.",demoPanelTitle:"Công cụ kiểm tra hash trên trình duyệt",demoPanelSub:"Sử dụng Web Crypto API của trình duyệt",localBadge:"● XỬ LÝ CỤC BỘ",dropTitle:"Thả tệp vào đây",dropSub:"hoặc chọn tệp từ thiết bị",chooseFile:"Chọn tệp",noFile:"Chưa chọn tệp",algorithmLabel:"Thuật toán hash",expectedLabel:"Hash mong đợi (không bắt buộc)",calculate:"Tính mã băm",resultTitle:"Kết quả tính toán",copy:"Sao chép hash",demoLimit:"Bản demo trình duyệt hỗ trợ SHA-1, SHA-256, SHA-384 và SHA-512 qua Web Crypto. Ứng dụng Windows có thể hỗ trợ thêm thuật toán và kiểm tra Authenticode. SHA-1 được xem là yếu đối với mục đích bảo mật quan trọng.",desktopTitle:"🖥️ Dành cho Windows.",desktopText:"Ứng dụng HashSignCheck đầy đủ được thiết kế cho Windows 10 và Windows 11, hỗ trợ bộ tính năng mã băm và kiểm tra chữ ký số.",desktopPoint1:"Ứng dụng desktop Windows",desktopPoint2:"Nhiều thuật toán mã băm",desktopPoint3:"Kiểm tra chữ ký Authenticode",desktopPoint4:"Xuất báo cáo JSON",getApp:"Tải ứng dụng desktop ↗",trustTitle:"⚠️ Hiểu đúng kết quả.",trustText:"Hash khớp chỉ cho biết tệp trùng với checksum bạn cung cấp. Điều đó không chứng minh tệp an toàn. Chữ ký số hợp lệ xác định nhà phát hành ký và xác minh nội dung được ký, nhưng không phải kết luận tệp không có mã độc.",privacyText:"Bản demo trực tuyến sử dụng mã hóa cục bộ của trình duyệt. Tệp được đọc trong trình duyệt và không gửi đến máy chủ HashSignCheck.",ctaTitle:"Sẵn sàng xác minh tệp?",ctaText:"Khám phá mã nguồn, tải bản Windows hoặc đóng góp cải thiện HashSignCheck.",ctaDownload:"⬇ Bản phát hành",ctaGithub:"★ GitHub",footerTag:"Xác minh. Kiểm tra. Tin cậy.",footerReleases:"Bản phát hành",paste:"Dán checksum để so sánh",noCrypto:"Trình duyệt không hỗ trợ Web Crypto API trong ngữ cảnh này. Hãy mở website bằng HTTPS trên trình duyệt hiện đại.",chooseFirst:"Vui lòng chọn tệp trước.",calculating:"Đang tính…",done:"Đã tính mã băm thành công.",matchYes:"✓ Hash trùng khớp",matchNo:"✕ Hash không trùng khớp",matchNone:"Chưa cung cấp hash để so sánh",copied:"Đã sao chép!",copyFail:"Không thể tự động sao chép.",fileInfo:"{name} · {size}",error:"Không thể tính hash cho tệp này.",readError:"Không thể đọc tệp đã chọn."},
+    es:{navFeatures:"Funciones",navTry:"Probar online",navAbout:"Acerca de",eyebrow:"🔐 Herramienta de seguridad para Windows · v1.0.0",heroLine1:"Verifica.",heroLine2:"Inspecciona. Confía.",heroLead:"Una aplicación de escritorio moderna para verificar hashes de archivos e inspeccionar firmas digitales de Windows.",tryButton:"Probar hashes en el navegador",downloadButton:"Descargar para Windows",heroNote:"Sin subir archivos ni crear una cuenta. La demo procesa el archivo localmente.",previewNote:"*Vista ilustrativa; no es un resultado real.",featuresTitle:"Todo lo necesario para comprobar la integridad de archivos.",featuresLead:"Herramientas prácticas de verificación en una aplicación de Windows.",featureHashTitle:"Hashes criptográficos",featureHashText:"Calcula hashes con algoritmos populares y compara el resultado con una suma de verificación.",featureSigTitle:"Firmas digitales",featureSigText:"Inspecciona firmas Authenticode y certificados de Windows.",featureReportTitle:"Informes exportables",featureReportText:"Guarda detalles de verificación en informes JSON.",featureLangTitle:"Varios idiomas",featureLangText:"Siete idiomas, incluido inglés y vietnamita.",featureUiTitle:"Interfaz moderna",featureUiText:"Interfaz oscura y clara de usar.",featureLocalTitle:"Procesamiento local",featureLocalText:"Calcula hashes sin subir el archivo a un sitio web.",demoTitle:"🧪 Pruébalo ahora en tu navegador.",demoLead:"Elige un archivo y calcula su hash localmente.",demoPanelTitle:"Comprobador de hashes",demoPanelSub:"Con Web Crypto API",localBadge:"● PROCESAMIENTO LOCAL",dropTitle:"Suelta un archivo aquí",dropSub:"o selecciónalo en tu dispositivo",chooseFile:"Elegir archivo",noFile:"Ningún archivo seleccionado",algorithmLabel:"Algoritmo",expectedLabel:"Hash esperado (opcional)",calculate:"Calcular hash",resultTitle:"Resultado",copy:"Copiar hash",demoLimit:"La demo admite SHA-1, SHA-256, SHA-384 y SHA-512. La aplicación Windows puede admitir más algoritmos y Authenticode. SHA-1 es débil para usos sensibles.",desktopTitle:"🖥️ Diseñado para Windows.",desktopText:"La aplicación completa está diseñada para Windows 10 y 11.",desktopPoint1:"Aplicación de Windows",desktopPoint2:"Varios algoritmos",desktopPoint3:"Inspección Authenticode",desktopPoint4:"Exportación JSON",getApp:"Obtener la aplicación ↗",trustTitle:"⚠️ Interpreta el resultado.",trustText:"Un hash coincidente solo indica que el archivo coincide con el checksum proporcionado. No demuestra que sea seguro. Una firma válida tampoco es un veredicto antivirus.",privacyText:"La demo procesa el archivo en el navegador y no lo envía a los servidores de HashSignCheck.",ctaTitle:"¿Listo para verificar?",ctaText:"Explora el código, descarga Windows o contribuye.",ctaDownload:"⬇ Versiones",ctaGithub:"★ GitHub",footerTag:"Verifica. Inspecciona. Confía.",footerReleases:"Versiones",paste:"Pega un checksum para comparar",noCrypto:"Web Crypto API no disponible. Abre el sitio mediante HTTPS.",chooseFirst:"Selecciona un archivo primero.",calculating:"Calculando…",done:"Hash calculado.",matchYes:"✓ Coincide",matchNo:"✕ No coincide",matchNone:"No se proporcionó un hash esperado",copied:"¡Copiado!",copyFail:"No se pudo copiar.",fileInfo:"{name} · {size}",error:"No se pudo calcular el hash.",readError:"No se pudo leer el archivo."},
+    fr:{navFeatures:"Fonctionnalités",navTry:"Essayer en ligne",navAbout:"À propos",eyebrow:"🔐 Outil de sécurité Windows · v1.0.0",heroLine1:"Vérifier.",heroLine2:"Inspecter. Faire confiance.",heroLead:"Une application moderne pour vérifier les empreintes de fichiers et inspecter les signatures numériques Windows.",tryButton:"Essayer le hachage dans le navigateur",downloadButton:"Télécharger pour Windows",heroNote:"Aucun envoi de fichier ni compte. La démo traite le fichier localement.",previewNote:"*Aperçu illustratif, pas un résultat réel.",featuresTitle:"Tout pour vérifier l’intégrité des fichiers.",featuresLead:"Des outils de vérification pratiques dans une application Windows.",featureHashTitle:"Empreintes cryptographiques",featureHashText:"Calculez des empreintes avec plusieurs algorithmes et comparez-les à une somme de contrôle.",featureSigTitle:"Signatures numériques",featureSigText:"Inspectez les signatures Authenticode et les certificats Windows.",featureReportTitle:"Rapports exportables",featureReportText:"Conservez les résultats dans des rapports JSON.",featureLangTitle:"Plusieurs langues",featureLangText:"Sept langues, dont l’anglais et le vietnamien.",featureUiTitle:"Interface moderne",featureUiText:"Une interface sombre, simple et confortable.",featureLocalTitle:"Traitement local",featureLocalText:"Calculez les empreintes sans envoyer le fichier à un site web.",demoTitle:"🧪 Essayez maintenant dans votre navigateur.",demoLead:"Choisissez un fichier et calculez son empreinte localement.",demoPanelTitle:"Vérificateur d’empreinte",demoPanelSub:"Avec l’API Web Crypto du navigateur",localBadge:"● TRAITEMENT LOCAL",dropTitle:"Déposez un fichier ici",dropSub:"ou choisissez un fichier",chooseFile:"Choisir un fichier",noFile:"Aucun fichier sélectionné",algorithmLabel:"Algorithme",expectedLabel:"Empreinte attendue (facultatif)",calculate:"Calculer",resultTitle:"Résultat",copy:"Copier",demoLimit:"La démo prend en charge SHA-1, SHA-256, SHA-384 et SHA-512. L’application Windows peut offrir d’autres algorithmes et l’inspection Authenticode. SHA-1 est faible pour les usages sensibles.",desktopTitle:"🖥️ Conçu pour Windows.",desktopText:"L’application complète est conçue pour Windows 10 et 11.",desktopPoint1:"Application Windows",desktopPoint2:"Plusieurs algorithmes",desktopPoint3:"Inspection Authenticode",desktopPoint4:"Export JSON",getApp:"Obtenir l’application ↗",trustTitle:"⚠️ Comprendre le résultat.",trustText:"Une empreinte identique indique seulement que le fichier correspond à la somme fournie. Cela ne prouve pas qu’il est sûr. Une signature valide n’est pas un verdict antivirus.",privacyText:"La démo traite le fichier dans le navigateur sans l’envoyer aux serveurs HashSignCheck.",ctaTitle:"Prêt à vérifier en confiance ?",ctaText:"Explorez le code, téléchargez la version Windows ou contribuez.",ctaDownload:"⬇ Versions",ctaGithub:"★ GitHub",footerTag:"Vérifier. Inspecter. Faire confiance.",footerReleases:"Versions",paste:"Collez une somme à comparer",noCrypto:"Web Crypto API indisponible. Ouvrez le site en HTTPS.",chooseFirst:"Veuillez d’abord choisir un fichier.",calculating:"Calcul…",done:"Empreinte calculée.",matchYes:"✓ Correspondance",matchNo:"✕ Aucune correspondance",matchNone:"Aucune empreinte attendue fournie",copied:"Copié !",copyFail:"Copie automatique impossible.",fileInfo:"{name} · {size}",error:"Impossible de calculer l’empreinte.",readError:"Impossible de lire le fichier."},
+    de:{navFeatures:"Funktionen",navTry:"Online testen",navAbout:"Über uns",eyebrow:"🔐 Windows-Sicherheitstool · v1.0.0",heroLine1:"Prüfen.",heroLine2:"Analysieren. Vertrauen.",heroLead:"Ein modernes Desktop-Tool zur Datei-Hash-Prüfung und Inspektion digitaler Windows-Signaturen.",tryButton:"Hash im Browser testen",downloadButton:"Für Windows herunterladen",heroNote:"Kein Upload und kein Konto. Die Demo verarbeitet Dateien lokal.",previewNote:"*Illustrative Vorschau, kein echtes Prüfergebnis.",featuresTitle:"Alles zur Prüfung der Dateiintegrität.",featuresLead:"Praktische Prüftools in einer Windows-Anwendung.",featureHashTitle:"Kryptografische Hashes",featureHashText:"Datei-Hashes mit gängigen Algorithmen berechnen und mit Prüfsummen vergleichen.",featureSigTitle:"Digitale Signaturen",featureSigText:"Windows-Authenticode-Signaturen und Zertifikatsinformationen prüfen.",featureReportTitle:"Exportierbare Berichte",featureReportText:"Prüfergebnisse als strukturierte JSON-Berichte speichern.",featureLangTitle:"Mehrere Sprachen",featureLangText:"Sieben Sprachen, darunter Englisch und Vietnamesisch.",featureUiTitle:"Moderne Oberfläche",featureUiText:"Eine übersichtliche dunkle Benutzeroberfläche.",featureLocalTitle:"Lokale Verarbeitung",featureLocalText:"Hashes lokal berechnen, ohne Dateien auf eine Website hochzuladen.",demoTitle:"🧪 Jetzt direkt im Browser testen.",demoLead:"Datei auswählen und Hash lokal berechnen.",demoPanelTitle:"Browser-Hash-Prüfer",demoPanelSub:"Mit der Web Crypto API",localBadge:"● LOKALE VERARBEITUNG",dropTitle:"Datei hier ablegen",dropSub:"oder Datei auswählen",chooseFile:"Datei auswählen",noFile:"Keine Datei ausgewählt",algorithmLabel:"Hash-Algorithmus",expectedLabel:"Erwarteter Hash (optional)",calculate:"Hash berechnen",resultTitle:"Ergebnis",copy:"Hash kopieren",demoLimit:"Die Browser-Demo unterstützt SHA-1, SHA-256, SHA-384 und SHA-512. Die Windows-App kann weitere Algorithmen und Authenticode-Prüfung unterstützen. SHA-1 gilt für sicherheitskritische Zwecke als schwach.",desktopTitle:"🖥️ Für Windows entwickelt.",desktopText:"Die vollständige Anwendung ist für Windows 10 und 11 konzipiert.",desktopPoint1:"Windows-Desktop-App",desktopPoint2:"Mehrere Hash-Algorithmen",desktopPoint3:"Authenticode-Prüfung",desktopPoint4:"JSON-Export",getApp:"Desktop-App laden ↗",trustTitle:"⚠️ Ergebnis richtig verstehen.",trustText:"Ein übereinstimmender Hash bestätigt nur die Übereinstimmung mit der angegebenen Prüfsumme. Er beweist nicht, dass die Datei sicher ist. Eine gültige Signatur ist kein Virenschutzurteil.",privacyText:"Die Demo verarbeitet die Datei lokal im Browser und sendet sie nicht an HashSignCheck-Server.",ctaTitle:"Bereit zur sicheren Prüfung?",ctaText:"Quellcode ansehen, Windows-Version laden oder mitwirken.",ctaDownload:"⬇ Releases",ctaGithub:"★ GitHub",footerTag:"Prüfen. Analysieren. Vertrauen.",footerReleases:"Releases",paste:"Prüfsumme zum Vergleich einfügen",noCrypto:"Web Crypto API nicht verfügbar. Öffne die Website über HTTPS.",chooseFirst:"Bitte zuerst eine Datei auswählen.",calculating:"Berechnung…",done:"Hash erfolgreich berechnet.",matchYes:"✓ Hash stimmt überein",matchNo:"✕ Hash stimmt nicht überein",matchNone:"Kein Vergleichs-Hash angegeben",copied:"Kopiert!",copyFail:"Automatisches Kopieren nicht möglich.",fileInfo:"{name} · {size}",error:"Hash konnte nicht berechnet werden.",readError:"Datei konnte nicht gelesen werden."},
+    ja:{navFeatures:"機能",navTry:"オンラインで試す",navAbout:"概要",eyebrow:"🔐 Windows セキュリティツール · v1.0.0",heroLine1:"検証する。",heroLine2:"調べる。信頼する。",heroLead:"ファイルハッシュの検証と Windows デジタル署名の確認に対応したデスクトップツールです。",tryButton:"ブラウザーでハッシュを試す",downloadButton:"Windows 版をダウンロード",heroNote:"アップロード不要。選択したファイルは端末内で処理されます。",previewNote:"*画面イメージです。実際の検証結果ではありません。",featuresTitle:"ファイルの完全性を確認するための機能。",featuresLead:"実用的な検証ツールを Windows アプリに集約。",featureHashTitle:"暗号学的ハッシュ",featureHashText:"複数のアルゴリズムでハッシュを計算し、チェックサムと比較できます。",featureSigTitle:"デジタル署名",featureSigText:"Windows Authenticode 署名と証明書情報を確認できます。",featureReportTitle:"レポート出力",featureReportText:"検証情報を JSON レポートとして保存できます。",featureLangTitle:"多言語対応",featureLangText:"英語とベトナム語を含む 7 言語に対応。",featureUiTitle:"モダンな UI",featureUiText:"使いやすいダークインターフェース。",featureLocalTitle:"ローカル処理",featureLocalText:"ファイルをウェブサイトにアップロードせずにハッシュを計算。",demoTitle:"🧪 ブラウザーですぐに試す。",demoLead:"ファイルを選択してローカルでハッシュを計算します。",demoPanelTitle:"ブラウザーハッシュチェッカー",demoPanelSub:"Web Crypto API を使用",localBadge:"● ローカル処理",dropTitle:"ここにファイルをドロップ",dropSub:"または端末から選択",chooseFile:"ファイルを選択",noFile:"ファイル未選択",algorithmLabel:"アルゴリズム",expectedLabel:"期待するハッシュ（任意）",calculate:"ハッシュを計算",resultTitle:"計算結果",copy:"コピー",demoLimit:"ブラウザーデモは SHA-1、SHA-256、SHA-384、SHA-512 に対応します。Windows アプリは追加アルゴリズムと Authenticode 検査に対応する場合があります。SHA-1 は重要なセキュリティ用途には弱い方式です。",desktopTitle:"🖥️ Windows 向け。",desktopText:"完全版デスクトップアプリは Windows 10/11 向けです。",desktopPoint1:"Windows デスクトップアプリ",desktopPoint2:"複数のハッシュ方式",desktopPoint3:"Authenticode 検査",desktopPoint4:"JSON レポート出力",getApp:"アプリを入手 ↗",trustTitle:"⚠️ 結果を正しく理解する。",trustText:"ハッシュ一致は、ファイルが指定されたチェックサムと一致することだけを示します。安全性を保証するものではありません。有効な署名もウイルス判定ではありません。",privacyText:"デモはブラウザー内でファイルを処理し、HashSignCheck サーバーへ送信しません。",ctaTitle:"安心してファイルを検証しましょう。",ctaText:"ソースコードの確認、Windows 版のダウンロード、改善への協力はこちら。",ctaDownload:"⬇ リリース",ctaGithub:"★ GitHub",footerTag:"検証する。調べる。信頼する。",footerReleases:"リリース",paste:"比較するチェックサムを貼り付け",noCrypto:"Web Crypto API が利用できません。HTTPS で開いてください。",chooseFirst:"先にファイルを選択してください。",calculating:"計算中…",done:"ハッシュを計算しました。",matchYes:"✓ 一致",matchNo:"✕ 不一致",matchNone:"比較用ハッシュがありません",copied:"コピーしました！",copyFail:"自動コピーできませんでした。",fileInfo:"{name} · {size}",error:"ハッシュを計算できませんでした。",readError:"ファイルを読み込めません。"},
+    zh:{navFeatures:"功能",navTry:"在线试用",navAbout:"关于",eyebrow:"🔐 Windows 安全工具 · v1.0.0",heroLine1:"验证。",heroLine2:"检查。信任。",heroLead:"现代化桌面工具，用于文件哈希验证和 Windows 数字签名检查。",tryButton:"在浏览器中试算哈希",downloadButton:"下载 Windows 版",heroNote:"无需上传，无需账户。演示在本地设备处理文件。",previewNote:"*界面示意图，并非真实验证结果。",featuresTitle:"检查文件完整性所需的一切。",featuresLead:"将实用验证工具整合到一个 Windows 桌面应用中。",featureHashTitle:"加密哈希",featureHashText:"使用多种常见算法计算文件摘要，并与可信校验和进行比较。",featureSigTitle:"数字签名",featureSigText:"检查 Windows Authenticode 签名和证书信息。",featureReportTitle:"导出报告",featureReportText:"将验证详情保存为结构化 JSON 报告。",featureLangTitle:"多语言支持",featureLangText:"支持七种界面语言，包括英语和越南语。",featureUiTitle:"现代界面",featureUiText:"简洁易用的深色桌面界面。",featureLocalTitle:"本地处理",featureLocalText:"无需将文件上传到网站即可计算哈希。",demoTitle:"🧪 立即在浏览器中试用。",demoLead:"选择文件并在本地计算哈希。",demoPanelTitle:"浏览器哈希检查器",demoPanelSub:"由 Web Crypto API 提供支持",localBadge:"● 本地处理",dropTitle:"将文件拖放到此处",dropSub:"或从设备中选择文件",chooseFile:"选择文件",noFile:"尚未选择文件",algorithmLabel:"哈希算法",expectedLabel:"预期哈希（可选）",calculate:"计算哈希",resultTitle:"计算结果",copy:"复制哈希",demoLimit:"浏览器演示通过 Web Crypto 支持 SHA-1、SHA-256、SHA-384 和 SHA-512。Windows 应用可能支持更多算法和 Authenticode 检查。SHA-1 不适合敏感安全用途。",desktopTitle:"🖥️ 专为 Windows 打造。",desktopText:"完整桌面应用面向 Windows 10 和 Windows 11。",desktopPoint1:"Windows 桌面应用",desktopPoint2:"多种哈希算法",desktopPoint3:"Authenticode 签名检查",desktopPoint4:"导出 JSON 报告",getApp:"获取桌面应用 ↗",trustTitle:"⚠️ 正确理解结果。",trustText:"哈希匹配仅表示文件与提供的校验和一致，并不能证明文件安全。有效数字签名也不等于杀毒结论。",privacyText:"在线演示在浏览器本地处理文件，不会将文件发送到 HashSignCheck 服务器。",ctaTitle:"准备好放心验证了吗？",ctaText:"查看源代码、下载 Windows 版本或参与改进项目。",ctaDownload:"⬇ Releases",ctaGithub:"★ GitHub",footerTag:"验证。检查。信任。",footerReleases:"发布版本",paste:"粘贴校验和进行比较",noCrypto:"当前环境不支持 Web Crypto API。请通过 HTTPS 使用现代浏览器打开。",chooseFirst:"请先选择文件。",calculating:"正在计算…",done:"哈希计算成功。",matchYes:"✓ 哈希匹配",matchNo:"✕ 哈希不匹配",matchNone:"未提供用于比较的哈希",copied:"已复制！",copyFail:"无法自动复制。",fileInfo:"{name} · {size}",error:"无法计算该文件的哈希。",readError:"无法读取所选文件。"}
+  };
+  let selectedFile = null, latestHash = "";
+  const language = $("language");
+  function t(key){return (translations[language.value]||translations.en)[key]||translations.en[key]||key}
+  function setLanguage(code){
+    language.value = translations[code] ? code : "en";
+    document.documentElement.lang = language.value;
+    document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(t(key))el.textContent=t(key)});
+    $("expected").placeholder=t("paste");
+    if(!selectedFile)$("fileName").textContent=t("noFile");
+  }
+  language.addEventListener("change",e=>setLanguage(e.target.value));
+  $("choose").addEventListener("click",()=>$("file").click());
+  $("file").addEventListener("change",e=>useFile(e.target.files[0]));
+  function useFile(file){
+    if(!file)return; selectedFile=file; $("fileName").textContent=`${file.name} · ${formatSize(file.size)}`;
+    $("calculate").disabled=false; $("result").classList.remove("show"); latestHash="";
+  }
+  function formatSize(n){if(n<1024)return `${n} B`;if(n<1048576)return `${(n/1024).toFixed(1)} KB`;if(n<1073741824)return `${(n/1048576).toFixed(2)} MB`;return `${(n/1073741824).toFixed(2)} GB`}
+  const drop=$("drop");
+  ["dragenter","dragover"].forEach(name=>drop.addEventListener(name,e=>{e.preventDefault();drop.classList.add("drag")}));
+  ["dragleave","drop"].forEach(name=>drop.addEventListener(name,e=>{e.preventDefault();drop.classList.remove("drag")}));
+  drop.addEventListener("drop",e=>useFile(e.dataTransfer.files[0]));
+  async function calculate(){
+    if(!selectedFile){alert(t("chooseFirst"));return}
+    if(!window.crypto||!crypto.subtle){alert(t("noCrypto"));return}
+    const button=$("calculate");button.disabled=true;button.lastElementChild.textContent=t("calculating");
+    try{
+      const data=await selectedFile.arrayBuffer();
+      const buffer=await crypto.subtle.digest($("algorithm").value,data);
+      latestHash=Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart(2,"0")).join("");
+      $("digest").textContent=latestHash;
+      $("details").textContent=`${$("algorithm").value} · ${formatSize(selectedFile.size)} · ${selectedFile.name}`;
+      const expected=$("expected").value.trim().replace(/\s+/g,"").toLowerCase();
+      const match=$("match");
+      if(!expected){match.textContent=t("matchNone");match.className="status neutral"}
+      else if(expected===latestHash){match.textContent=t("matchYes");match.className="status good"}
+      else{match.textContent=t("matchNo");match.className="status bad"}
+      $("result").classList.add("show");
+    }catch(err){alert(t("error"));console.error(err)}
+    finally{button.disabled=false;button.lastElementChild.textContent=t("calculate")}
+  }
+  $("calculate").addEventListener("click",calculate);
+  $("copy").addEventListener("click",async()=>{
+    if(!latestHash)return;
+    try{await navigator.clipboard.writeText(latestHash);$("copy").textContent=t("copied");setTimeout(()=>$("copy").textContent=t("copy"),1500)}
+    catch{ $("copy").textContent=t("copyFail");}
+  });
+  setLanguage("en");
+})();
+</script>
 </body>
 </html>
