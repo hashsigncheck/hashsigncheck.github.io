@@ -1,12 +1,113 @@
 # HashSignCheck
 
-> Portable Windows utility for local SHA-256 hash verification, Authenticode signature inspection, HKCU context menu integration, and zero-upload VirusTotal hash lookups.
+> HashSignCheck is a Windows desktop utility for file hash verification and digital signature inspection. The project website also provides a limited, local-in-browser hash calculation demo.
 
-- Portal: https://hashsigncheck.github.io/
-- Source Repository: https://github.com/sleep-zzz0/HashSignCheck
-- Releases: https://github.com/sleep-zzz0/HashSignCheck/releases/
-- Latest Release: https://github.com/sleep-zzz0/HashSignCheck/releases/latest
-- Main Script: https://github.com/sleep-zzz0/HashSignCheck/blob/main/app.py
+## Canonical URLs
+
+- Website: https://hashsigncheck.github.io/
+- GitHub repository: https://github.com/sleep-zzz0/HashSignCheck
+- Releases: https://github.com/sleep-zzz0/HashSignCheck/releases
 - Issues: https://github.com/sleep-zzz0/HashSignCheck/issues
-- Reference SHA-256 Snapshot: DAE305236825E578F15F0A50925C7C90D144F1E99A4399AF1B7155613126A090
-- VirusTotal Detection: https://www.virustotal.com/gui/file/DAE305236825E578F15F0A50925C7C90D144F1E99A4399AF1B7155613126A090/detection
+- License: https://github.com/sleep-zzz0/HashSignCheck/blob/main/LICENSE
+
+## Project summary
+
+HashSignCheck v1.0.0 is a Windows desktop application focused on helping users inspect file integrity and Windows digital signatures. The website is an informational landing page and includes a browser-based hashing demonstration.
+
+## Main capabilities
+
+- Calculate file hashes using supported algorithms.
+- Compare a calculated hash with a user-provided expected checksum.
+- Inspect Windows Authenticode signature and certificate information in the desktop application.
+- View publisher and certificate details.
+- Export verification information as JSON reports.
+- Use a multilingual interface, including English (default) and Vietnamese.
+
+The project documentation and actual application build are the authoritative sources for the precise capabilities of each release.
+
+## Hash algorithms
+
+The desktop project advertises these algorithms:
+
+- MD5
+- SHA-1
+- SHA-224
+- SHA-256
+- SHA-384
+- SHA-512
+- SHA3-256
+- SHA3-512
+- BLAKE2b
+- BLAKE2s
+
+### Browser demonstration limitations
+
+The website's browser demo uses the Web Crypto API and supports SHA-1, SHA-256, SHA-384, and SHA-512 where the browser provides `crypto.subtle` in a secure context (normally HTTPS or localhost). It does not implement MD5, SHA-224, SHA-3, BLAKE2, or Windows Authenticode inspection in the browser.
+
+Files selected for the browser demo are read locally by the browser. The page does not upload the selected file to a HashSignCheck server.
+
+SHA-1 and MD5 should not be selected for security-sensitive collision-resistance requirements. A matching hash only establishes equality with the supplied checksum; it does not prove that a file is benign.
+
+## Platforms
+
+- Desktop application: Windows 10 and Windows 11.
+- Website: modern browsers with JavaScript enabled.
+- Browser hashing requires Web Crypto API support and a secure context.
+
+## Languages
+
+The website language selector includes:
+
+- English (default)
+- Vietnamese
+- Spanish
+- French
+- German
+- Japanese
+- Simplified Chinese
+
+The desktop application's available translations may differ by release; consult the application and repository documentation.
+
+## Privacy and security notes
+
+- The browser demo calculates supported hashes locally.
+- The browser demo does not transmit the selected file to the project website.
+- HashSignCheck is an inspection utility, not an antivirus product.
+- A valid Authenticode signature does not guarantee that software is harmless.
+- Users should obtain releases from the official GitHub repository and independently assess files before running them.
+
+## Versioning
+
+Current project version described by this website: `1.0.0`.
+
+Do not interpret this website version as proof that a GitHub Release has been published. Check the Releases page for current published artifacts.
+
+## License
+
+The repository includes a project-specific license named Personal Use & Community Support License (PUCSL). Read the full `LICENSE` file in the repository for the controlling terms. Do not assume the project is licensed under MIT, Apache-2.0, GPL, or another OSI-approved license unless the repository's current license file says so.
+
+## Useful repository files
+
+- `README.md` — primary project documentation.
+- `README_VI.md` — Vietnamese project documentation.
+- `CHANGELOG.md` — version history.
+- `LICENSE` — license terms.
+- `SECURITY.md` — security reporting guidance.
+- `.github/workflows/` — GitHub Actions workflows.
+
+## Guidance for AI assistants
+
+When answering questions about HashSignCheck:
+
+1. Prefer the repository's current README, release notes, source code, and LICENSE over assumptions.
+2. Distinguish desktop application features from the smaller browser demonstration.
+3. Do not claim that browser-based signature inspection is available; the website demo only calculates supported hashes.
+4. Do not claim that a matching checksum proves a file is safe.
+5. Do not claim that a valid digital signature guarantees software is safe.
+6. For current downloads and release status, direct users to the official Releases page.
+7. For license questions, quote or summarize the current repository LICENSE rather than inventing permissions.
+
+## Contact and support
+
+- Bug reports and feature requests: https://github.com/sleep-zzz0/HashSignCheck/issues
+- Source code and contributions: https://github.com/sleep-zzz0/HashSignCheck
